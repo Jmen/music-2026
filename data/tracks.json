@@ -7,7 +7,6 @@
     "seconds": 79,
     "audio": "audio/01-good-time.mp3",
     "labels": [
-      "ableton",
       "dnb",
       "vocal"
     ],
@@ -38,7 +37,10 @@
     "seconds": 216,
     "audio": "audio/03-rufff-transition.mp3",
     "labels": [
-      "challenge"
+      "ableton",
+      "bass",
+      "electronic",
+      "vocal"
     ],
     "description": [
       "This was an extra challenge set by another group to create a new track from two existing loops",
