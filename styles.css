@@ -29,7 +29,7 @@ body {
 }
 body.has-player { padding-bottom: 220px; }
 h1, h2, p, ol { margin: 0; }
-h1, h2, .edition { font-family: var(--display); text-wrap: balance; }
+h1, h2, .edition, .tagline { font-family: var(--display); text-wrap: balance; }
 h2 { font-size: 20px; font-weight: 600; line-height: 1.3; }
 a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--hot); }
 a:hover { color: var(--hot); }
@@ -58,6 +58,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; padding: 56px 0 32px; }
 .intro h1 { font-size: clamp(60px, 11vw, 124px); font-weight: 700; line-height: .82; letter-spacing: -.04em; }
 .edition { font-size: clamp(20px, 2.6vw, 28px); font-weight: 500; line-height: 1.2; margin-top: 18px; }
+.tagline { font-size: clamp(17px, 1.9vw, 21px); font-weight: 500; line-height: 1.3; margin-top: 6px; color: var(--hot); }
 .intro-side { max-width: 350px; display: grid; gap: 18px; justify-items: start; }
 
 /* Pads: every place a track can be played from */
