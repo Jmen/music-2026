@@ -7,14 +7,11 @@
   --line: #c9ced2;
   --hot: #b81f59;
   --on-hot: #fff;
-  --level-1: #ea7f9f;
-  --level-2: #d13670;
-  --level-3: #a01650;
-  --level-4: #640a31;
-  --on-level-1: #15181b;
-  --on-level-2: #fff;
-  --on-level-3: #fff;
-  --on-level-4: #fff;
+  --level-1: #cf3f76;
+  --level-2: #ba3266;
+  --level-3: #a62456;
+  --level-4: #921546;
+  --on-level: #fff;
   --display: "Chakra Petch", "Avenir Next Condensed", sans-serif;
   --text: system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
@@ -29,14 +26,11 @@
     --line: #33393f;
     --hot: #f4709e;
     --on-hot: #15181b;
-    --level-1: #96305d;
-    --level-2: #cb427a;
-    --level-3: #f4709e;
-    --level-4: #ffb8cd;
-    --on-level-1: #fff;
-    --on-level-2: #fff;
-    --on-level-3: #15181b;
-    --on-level-4: #15181b;
+    --level-1: #da5086;
+    --level-2: #e56896;
+    --level-3: #f07fa7;
+    --level-4: #fa96b8;
+    --on-level: #15181b;
     color-scheme: dark;
   }
 }
@@ -86,10 +80,10 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 
 /* Pads: every place a track can be played from */
 .pad { display: block; background: var(--pad); border-radius: 3px; }
-.level-1 { background: var(--level-1); color: var(--on-level-1); }
-.level-2 { background: var(--level-2); color: var(--on-level-2); }
-.level-3 { background: var(--level-3); color: var(--on-level-3); }
-.level-4 { background: var(--level-4); color: var(--on-level-4); }
+.level-1 { background: var(--level-1); color: var(--on-level); }
+.level-2 { background: var(--level-2); color: var(--on-level); }
+.level-3 { background: var(--level-3); color: var(--on-level); }
+.level-4 { background: var(--level-4); color: var(--on-level); }
 .play-toggle { width: 44px; height: 44px; border-radius: 5px; display: grid; place-items: center; flex: none; }
 .play-toggle:hover { filter: brightness(1.12); }
 .play-toggle .icon-pause, .play-toggle.playing .icon-play { display: none; }
