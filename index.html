@@ -8,6 +8,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#131517">
   <meta property="og:type" content="music.playlist">
+  <meta property="og:url" content="https://jmen.github.io/music-2026/">
   <meta property="og:title" content="J_men: Weekly Beats 2026">
   <meta property="og:description" content="A track a week through 2026. Play the whole year in order, or filter it by label.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1f23'/%3E%3Cg fill='%23f8d41e'%3E%3Crect x='6' y='6' width='9' height='9' rx='2'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3Cg fill='%23596069'%3E%3Crect x='17' y='6' width='9' height='9' rx='2'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3C/svg%3E">
@@ -18,6 +19,11 @@
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
+  <svg hidden>
+    <symbol id="soundcloud-logo" viewBox="0 0 36 28"><path fill="currentColor" d="M0 17h2v4h-2zM3 14h2v7h-2zM6 15h2v6h-2zM9 11h2v10h-2zM12 8h2v13h-2zM16 21V7.6a9.4 9.4 0 0 1 13.3 6.6A3.75 3.75 0 1 1 31.6 21z"/></symbol>
+    <symbol id="youtube-logo" viewBox="0 0 24 24"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12z"/></symbol>
+    <symbol id="instagram-logo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1"><rect x="1.6" y="1.6" width="20.8" height="20.8" rx="6"/><circle cx="12" cy="12" r="5"/></g><circle cx="18.3" cy="5.7" r="1.45" fill="currentColor"/></symbol>
+  </svg>
   <a class="skip" href="#tracks" data-skip>Skip to the tracks</a>
 
   <main id="home" hidden>
@@ -26,6 +32,7 @@
         <h1>J_men</h1>
         <p class="edition">Weekly Beats 2026</p>
         <p class="tagline">Done is better than Perfect</p>
+        <p class="elsewhere"><a href="https://soundcloud.com/j_men" target="_blank" rel="me noopener" aria-label="SoundCloud" title="SoundCloud"><svg class="wide" aria-hidden="true"><use href="#soundcloud-logo"/></svg></a><a href="https://www.youtube.com/@j_men" target="_blank" rel="me noopener" aria-label="YouTube" title="YouTube"><svg aria-hidden="true"><use href="#youtube-logo"/></svg></a><a href="https://www.instagram.com/j_men.music/" target="_blank" rel="me noopener" aria-label="Instagram" title="Instagram"><svg aria-hidden="true"><use href="#instagram-logo"/></svg></a></p>
       </div>
       <div class="intro-side">
         <p>A track a week through 2026, made for <a href="https://weeklybeats.com/j_men">WeeklyBeats</a>. Every lit pad is one you can play.</p>
@@ -60,7 +67,10 @@
   <p id="problem" role="alert" hidden></p>
   <noscript><p>This site needs JavaScript to play music.</p></noscript>
 
-  <footer class="site-foot">All music © J_men. All rights reserved.</footer>
+  <footer class="site-foot">
+    <p>All music © J_men. All rights reserved.</p>
+    <p class="elsewhere"><a href="https://soundcloud.com/j_men" target="_blank" rel="me noopener" aria-label="SoundCloud" title="SoundCloud"><svg class="wide" aria-hidden="true"><use href="#soundcloud-logo"/></svg></a><a href="https://www.youtube.com/@j_men" target="_blank" rel="me noopener" aria-label="YouTube" title="YouTube"><svg aria-hidden="true"><use href="#youtube-logo"/></svg></a><a href="https://www.instagram.com/j_men.music/" target="_blank" rel="me noopener" aria-label="Instagram" title="Instagram"><svg aria-hidden="true"><use href="#instagram-logo"/></svg></a></p>
+  </footer>
 
   <section id="player" aria-label="Player" hidden></section>
   <div id="tip" role="presentation" hidden></div>
