@@ -2,6 +2,8 @@
 
 A year of tracks by J_men, made for [WeeklyBeats](https://weeklybeats.com/j_men): one playable grid of the year, a playlist you can order and filter, and a page for each track and live set.
 
+**Live site:** https://jmen.github.io/music-2026/
+
 It is a plain static site with no build step and nothing to install. You need Node 20 or later, plus `ffmpeg` for adding tracks.
 
 ## Run it
