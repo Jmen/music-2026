@@ -1,9 +1,10 @@
 import { lengthLevel, longestStreak, WEEKS } from './activity.js';
 import { clock, el, formatDate, icon, longClock } from './dom.js';
 import { renderGrid, setUpTips } from './grid.js';
-import { createPlayer, createScrubber } from './player.js';
+import { createPlayer, createScrubber, createVolumeControl } from './player.js';
 import { arrange, neighbour, sharedLabels } from './playlist.js';
 import { renderTrackPage } from './track-page.js';
+import { createVolume } from './volume.js';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -29,6 +30,11 @@ const player = createPlayer({
   onTime: () => showTime(),
   onProblem: (track) => showProblem(`“${track.title}” could not be played. Check your connection and try again.`),
 });
+
+const volumeControl = createVolumeControl(createVolume({
+  getItem: (key) => window.localStorage.getItem(key),
+  setItem: (key, value) => window.localStorage.setItem(key, value),
+}), player.setVolume);
 
 const showProblem = (message) => {
   $('#problem').textContent = message ?? '';
@@ -134,6 +140,7 @@ const showPlayer = () => {
       el('span', { class: 'elapsed' }, clock(player.seconds)),
       addScrubber(track),
       el('span', { class: 'total' }, clock(track.seconds)),
+      ...(volumeControl ? [volumeControl] : []),
     );
   }
   $('#player [data-step="1"]').disabled = !getNeighbour(track, 1);

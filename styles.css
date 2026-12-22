@@ -164,10 +164,16 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .controls > button:not(.pad):hover { color: var(--hot); }
 .controls > button:disabled { opacity: .3; cursor: default; color: inherit; }
 #player .pad, .deck .pad { background: var(--hot); color: var(--on-hot); }
-.now { width: 200px; min-width: 0; display: grid; line-height: 1.3; }
+.now { width: clamp(120px, 17vw, 200px); min-width: 0; display: grid; line-height: 1.3; }
 .now a { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration-color: transparent; }
 .now span, .elapsed, .total { font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .elapsed { width: 34px; text-align: right; }
+.volume { display: flex; align-items: center; }
+.volume button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 5px; }
+.volume button:hover { color: var(--hot); }
+.volume .icon-muted, .volume .is-muted .icon-sound { display: none; }
+.volume .is-muted .icon-muted { display: block; }
+.volume input { width: 88px; height: 44px; margin: 0; accent-color: var(--hot); cursor: pointer; }
 
 /* Track page */
 #track-page { max-width: 820px; padding-top: 28px; }
@@ -214,6 +220,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .elapsed { grid-area: elapsed; }
   #player .scrubber { grid-area: wave; height: 32px; }
   .total { grid-area: total; }
+  .volume { display: none; }
   .deck { gap: 14px; }
   .deck .scrubber { height: 80px; }
   body.has-player { padding-bottom: 160px; }

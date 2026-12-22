@@ -1,4 +1,4 @@
-import { clock, el } from './dom.js';
+import { clock, el, icon } from './dom.js';
 
 // Plays one track at a time. getNeighbour(track, step) decides what comes next.
 export const createPlayer = ({ getNeighbour, onChange, onTime, onProblem }) => {
@@ -66,10 +66,38 @@ export const createPlayer = ({ getNeighbour, onChange, onTime, onProblem }) => {
 
   return {
     play, toggle, move, seek,
+    // Loudness is not heard evenly, so squaring the level makes the slider feel even.
+    setVolume(level) { audio.volume = level ** 2; },
     get track() { return track; },
     get playing() { return Boolean(track) && !audio.paused; },
     get seconds() { return audio.currentTime; },
   };
+};
+
+// iPhones and iPads only allow their own volume buttons to change the volume.
+const canSetVolume = () => {
+  const audio = new Audio();
+  audio.volume = 0.5;
+  return audio.volume === 0.5;
+};
+
+export const createVolumeControl = (volume, onLevel) => {
+  if (!canSetVolume()) return null;
+  const slider = el('input', {
+    type: 'range', min: 0, max: 100, step: 1, 'aria-label': 'Volume',
+    oninput: () => { volume.set(Number(slider.value) / 100); update(); },
+  });
+  const mute = el('button', { type: 'button', onclick: () => { volume.toggleMute(); update(); } }, icon('sound'), icon('muted'));
+  const update = () => {
+    const percent = Math.round(volume.level * 100);
+    slider.value = percent;
+    slider.setAttribute('aria-valuetext', `${percent}%`);
+    mute.classList.toggle('is-muted', percent === 0);
+    mute.setAttribute('aria-label', percent === 0 ? 'Unmute' : 'Mute');
+    onLevel(volume.level);
+  };
+  update();
+  return el('div', { class: 'volume' }, mute, slider);
 };
 
 const bars = (values) => {
