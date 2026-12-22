@@ -1,54 +1,33 @@
-import { buildYear, lengthLevel, monthLabels, weekStatus } from './activity.js';
+import { buildYear, lengthLevel, weekStatus } from './activity.js';
 import { clock, el, formatDate } from './dom.js';
 
 const shortDay = (date) => formatDate(date, { weekday: 'short', day: 'numeric', month: 'short' });
 
-const emptyWeekTip = ({ week, days }, status) => ({
+const emptyWeekTip = ({ week, lastDay }, status) => ({
   missed: `Week ${week}, no track`,
-  open: `Week ${week}, open until ${shortDay(days[6].date)}`,
+  open: `Week ${week}, open until ${shortDay(lastDay)}`,
   ahead: `Week ${week}, still to come`,
 })[status];
 
-const litPad = (track, content, style, onPlay) => el('button', {
+const litPad = (track, onPlay) => el('button', {
   type: 'button',
   class: `pad level-${lengthLevel(track.seconds)}`,
   'data-slug': track.slug,
   'data-play': true,
   'data-tip': `${track.title}\nWeek ${track.week}, ${shortDay(track.postedAt)}, ${clock(track.seconds)}`,
-  style,
   onclick: () => onPlay(track),
-}, content);
+}, String(track.week));
 
-const daysGrid = (year, now, onPlay) => [
-  ...monthLabels(year).map(({ week, month }) => el('span', { class: 'month', style: `grid-column:${week + 1}` }, month)),
-  ...['Mon', 'Wed', 'Fri', 'Sun'].map((day, index) => el('span', { class: 'weekday', style: `grid-row:${index * 2 + 2}` }, day)),
-  ...year.flatMap(({ week, days }) => days.map(({ date, track }, index) => {
-    const style = `grid-column:${week + 1};grid-row:${index + 2}`;
-    if (track) return litPad(track, null, style, onPlay);
-    const isToday = date === now.toISOString().slice(0, 10);
-    return el('span', {
-      class: `pad${isToday ? ' open' : ''}`,
-      style,
-      'data-tip': isToday ? `Today, ${shortDay(date)}` : `No track, ${shortDay(date)}`,
-    });
-  })),
-];
-
-const weeksGrid = (year, now, onPlay) => [
-  ...['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'].map((quarter, index) => (
-    el('span', { class: 'quarter', style: `grid-row:${index + 1}` }, quarter))),
-  ...year.map((entry) => {
-    const { week, track } = entry;
-    if (track) return litPad(track, String(week), null, onPlay);
+// One pad per week, 13 to a row, so each row is a quarter of the year.
+export const renderGrid = (container, { tracks, now, onPlay }) => {
+  const quarters = ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'].map((quarter, index) => (
+    el('span', { class: 'quarter', style: `grid-row:${index + 1}` }, quarter)));
+  const pads = buildYear(tracks).map((entry) => {
+    if (entry.track) return litPad(entry.track, onPlay);
     const status = weekStatus(entry, now);
-    return el('span', { class: `pad ${status}`, 'data-tip': emptyWeekTip(entry, status) }, String(week));
-  }),
-];
-
-export const renderGrid = (container, { tracks, view, now, onPlay }) => {
-  const year = buildYear(tracks);
-  container.className = view;
-  container.replaceChildren(...(view === 'days' ? daysGrid : weeksGrid)(year, now, onPlay));
+    return el('span', { class: `pad ${status}`, 'data-tip': emptyWeekTip(entry, status) }, String(entry.week));
+  });
+  container.replaceChildren(...quarters, ...pads);
 };
 
 // One shared tooltip for every pad, shown on hover and on keyboard focus.

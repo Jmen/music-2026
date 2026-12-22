@@ -13,7 +13,6 @@ const state = {
   waveforms: {},
   order: 'oldest',
   label: null,
-  view: window.matchMedia('(max-width: 700px)').matches ? 'weeks' : 'days',
   editing: false,
 };
 let homeScroll = 0;
@@ -45,16 +44,12 @@ const addScrubber = (track) => {
 /* Home */
 
 const showActivity = () => {
-  const { tracks, view } = state;
-  const days = new Set(tracks.map(({ postedAt }) => postedAt.slice(0, 10))).size;
-  $('#activity-title').textContent = view === 'days'
-    ? `${tracks.length} tracks on ${days} days`
-    : `Active in ${tracks.length} of ${WEEKS} weeks`;
+  const { tracks } = state;
+  $('#activity-title').textContent = `Active in ${tracks.length} of ${WEEKS} weeks`;
   const streak = longestStreak(tracks);
   const length = longClock(tracks.reduce((sum, { seconds }) => sum + seconds, 0));
   $('#summary').textContent = `${length} of music. Longest streak: ${streak.weeks} weeks, from week ${streak.from} to ${streak.to}.`;
-  renderGrid($('#grid'), { tracks, view, now: new Date(), onPlay: player.toggle });
-  $$('[data-view]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.view === view));
+  renderGrid($('#grid'), { tracks, now: new Date(), onPlay: player.toggle });
 };
 
 const trackRow = (track) => el('li', { 'data-row': track.slug },
@@ -204,11 +199,6 @@ const setUp = () => {
     player.seek(first, 0);
     player.play(first);
   });
-  $$('[data-view]').forEach((button) => button.addEventListener('click', () => {
-    state.view = button.dataset.view;
-    showActivity();
-    showTracks();
-  }));
   $$('[data-order]').forEach((button) => button.addEventListener('click', () => {
     state.order = button.dataset.order;
     showTracks();

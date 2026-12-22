@@ -1,22 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildYear, lengthLevel, longestStreak, monthLabels, weekStatus } from '../src/activity.js';
+import { buildYear, lengthLevel, longestStreak, weekStatus } from '../src/activity.js';
 
 const track = (week, postedAt) => ({ slug: `week-${week}`, week, postedAt });
 
-test('the year is 52 weeks, each running Monday to Sunday', () => {
+test('the year is 52 weeks, ending on Sunday 27 December', () => {
   const year = buildYear([]);
   assert.equal(year.length, 52);
-  assert.ok(year.every(({ days }) => days.length === 7));
-  assert.equal(year[0].days[0].date, '2025-12-29');
-  assert.equal(year[51].days[6].date, '2026-12-27');
+  assert.deepEqual(year[0], { week: 1, track: null, lastDay: '2026-01-04' });
+  assert.equal(year[51].lastDay, '2026-12-27');
 });
 
-test('a track appears in its week, on the day it was posted', () => {
+test('a track appears in its week', () => {
   const goFast = track(51, '2026-12-20T23:35:00Z');
-  const week = buildYear([goFast])[50];
-  assert.equal(week.track, goFast);
-  assert.deepEqual(week.days.map(({ track: posted }) => posted), [null, null, null, null, null, null, goFast]);
+  const year = buildYear([goFast]);
+  assert.equal(year[50].track, goFast);
+  assert.equal(year.filter((week) => week.track).length, 1);
 });
 
 test('weeks without a track are missed, open now, or still to come', () => {
@@ -36,10 +35,4 @@ test('the longest streak counts weeks in a row', () => {
 
 test('longer tracks get a stronger shade', () => {
   assert.deepEqual([50, 119, 120, 180, 239, 240, 400].map(lengthLevel), [1, 1, 2, 3, 3, 4, 4]);
-});
-
-test('each month is labelled at the first week that starts in it', () => {
-  const labels = monthLabels(buildYear([]));
-  assert.equal(labels.length, 12);
-  assert.deepEqual(labels.slice(0, 3), [{ week: 1, month: 'Jan' }, { week: 6, month: 'Feb' }, { week: 10, month: 'Mar' }]);
 });
