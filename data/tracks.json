@@ -1,0 +1,516 @@
+[
+  {
+    "slug": "good-time",
+    "title": "Good Time",
+    "week": 1,
+    "postedAt": "2026-01-04T22:33:00Z",
+    "seconds": 79,
+    "audio": "audio/01-good-time.mp3",
+    "labels": [
+      "ableton",
+      "dnb",
+      "vocal"
+    ],
+    "description": [
+      "Made with an initial starting point of a splice vocal, and then I've been practicing making transition sounds from scratch. Using parts of the the track as input sounds to create FX"
+    ]
+  },
+  {
+    "slug": "ambient",
+    "title": "Ambient",
+    "week": 2,
+    "postedAt": "2026-01-10T22:49:00Z",
+    "seconds": 254,
+    "audio": "audio/02-ambient.mp3",
+    "labels": [
+      "ambient"
+    ],
+    "description": [
+      "Created this in one session over about 3 hours, but the hardest part was just finding the initial inspiration sound to kick things off",
+      "I don't normally make ambient music, but haven't been feeling 100% recently, so decided to go with that as juice for this track"
+    ]
+  },
+  {
+    "slug": "rufff-transition",
+    "title": "Rufff Transition",
+    "week": 3,
+    "postedAt": "2026-01-18T19:20:00Z",
+    "seconds": 216,
+    "audio": "audio/03-rufff-transition.mp3",
+    "labels": [
+      "challenge"
+    ],
+    "description": [
+      "This was an extra challenge set by another group to create a new track from two existing loops",
+      "I selected a couple which were close enough, and then expanded them out to into sections, and made a transition that \"makes sense\"?",
+      "I think it's maybe sounds more like a DJ mix between them"
+    ]
+  },
+  {
+    "slug": "all-falls-down",
+    "title": "All falls down",
+    "week": 4,
+    "postedAt": "2026-01-25T22:33:00Z",
+    "seconds": 159,
+    "audio": "audio/04-all-falls-down.mp3",
+    "labels": [
+      "bass",
+      "dnb",
+      "vocal"
+    ],
+    "description": [
+      "Wasn't sure what I was going to make this week, I left it right until the last day to start. I knew I wanted to practise drum processing, and then this is what came out of it... think I surprised myself with this one a bit",
+      "I normally start tracks with vocals, this was my first time starting with the drums and then figuring out what other elements will work with them. (The vocals are splice samples, two different packs joined together)"
+    ]
+  },
+  {
+    "slug": "darknesss",
+    "title": "Darknesss",
+    "week": 6,
+    "postedAt": "2026-02-08T22:07:00Z",
+    "seconds": 254,
+    "audio": "audio/06-darknesss.mp3",
+    "labels": [
+      "sound design"
+    ],
+    "description": [
+      "Sooo, I have to admit that this was meant to be submitted for last week, but I accidentally missed the deadline 🙈",
+      "I made some more mixing and arrangement changes this week, as I liked this idea enough to flesh out the track more fully",
+      "The bass sound in the breakdown is something that I have been trying to make for ages, and finally figured out that what I needed was to use phase dispersion and a bit of wavetable warping"
+    ]
+  },
+  {
+    "slug": "solar-focused",
+    "title": "Solar Focused",
+    "week": 9,
+    "postedAt": "2026-03-01T22:18:00Z",
+    "seconds": 50,
+    "audio": "audio/09-solar-focused.mp3",
+    "labels": [
+      "dancefloor",
+      "dnb"
+    ],
+    "description": [
+      "This is a recreation of Solar System by Sub Focus",
+      "https://www.youtube.com/watch?v=pChGK0lE7Ic",
+      "I followed this tutorial, to create the sound, and I think next week I'll use the instruments to create a new original track with the same parts",
+      "It was interesting as there are a couple of layers in there which I don't normally think about as much, so was great to see how this sound is put together, and really dissect everything in detail"
+    ]
+  },
+  {
+    "slug": "melodic",
+    "title": "Melodic",
+    "week": 10,
+    "postedAt": "2026-03-08T17:34:00Z",
+    "seconds": 157,
+    "audio": "audio/10-melodic.mp3",
+    "labels": [
+      "dancefloor",
+      "dnb",
+      "melodic"
+    ],
+    "description": [
+      "This is a track made out of a lot of the same instruments that I created last week, but perviously I made a cover, and this is an original idea",
+      "I think the arrangement could be longer, I was trying to make a full track, and just realised it's only about 2:30",
+      "A bit more atmosphere and longer intros and buildups would maybe finish it off??"
+    ]
+  },
+  {
+    "slug": "earthquake",
+    "title": "Earthquake",
+    "week": 11,
+    "postedAt": "2026-03-15T21:39:00Z",
+    "seconds": 276,
+    "audio": "audio/11-earthquake.mp3",
+    "labels": [
+      "vocal"
+    ],
+    "description": [
+      "Still very much a work in progress, this one, but should complete it soon",
+      "This is a total rework of a track which I made last year. (The original vocal is from a friend who offered the stems to work with)",
+      "The chords were made using Ableton Live's Expressive Chord device, and going by feel, rather than planning anything out.",
+      "Also I realised I added an odd time signature section, but also it sounds good, so going with it",
+      "I'd appreciate any feedback anyone has on the mixing, even very small nit-picks are helpful!!"
+    ]
+  },
+  {
+    "slug": "outside-this-world",
+    "title": "Outside This World",
+    "week": 14,
+    "postedAt": "2026-04-05T12:30:00Z",
+    "seconds": 226,
+    "audio": "audio/14-outside-this-world.mp3",
+    "labels": [
+      "sound design",
+      "vocal"
+    ],
+    "description": [
+      "This track was made from a tutorial about creating cinematic sounding intro sequences",
+      "https://www.youtube.com/watch?v=hyTz8GDBRf0",
+      "I'm aiming to have a more roller type of structure, and the bass sound design is done in Rift by Minimal Audio",
+      "The vocal sample is from samplefocus.com"
+    ]
+  },
+  {
+    "slug": "introspective",
+    "title": "Introspective",
+    "week": 15,
+    "postedAt": "2026-04-12T15:49:00Z",
+    "seconds": 116,
+    "audio": "audio/15-introspective.mp3",
+    "labels": [
+      "dnb",
+      "liquid",
+      "music theory"
+    ],
+    "description": [
+      "This one was trying to practise a bit more of a Liquid DnB sound, I still don't think I've quite got the right vibe, but I'm happy with how this came out.",
+      "Was actually asking AI to help come up with some music theory ideas to experiment with.",
+      "The 4 chord progression is written over a \"pedal tone\" so that they sound different in each repeat, but only the bass note has actually changed"
+    ]
+  },
+  {
+    "slug": "jump",
+    "title": "Jump",
+    "week": 16,
+    "postedAt": "2026-04-19T22:58:00Z",
+    "seconds": 188,
+    "audio": "audio/16-jump.mp3",
+    "labels": [
+      "jungle"
+    ],
+    "description": [
+      "I'm not sure what's going on with the mix for this one - In my headphones it sounds good, on my laptop speakers is sounds good, but on my monitors it's not right 🙃",
+      "Oh well, I still learnt some good stuff about how to create those 90's Playstation style atmospheric jungle pads"
+    ]
+  },
+  {
+    "slug": "if-you-call-my-name",
+    "title": "If You Call My Name",
+    "week": 18,
+    "postedAt": "2026-05-02T12:08:00Z",
+    "seconds": 257,
+    "audio": "audio/18-if-you-call-my-name.mp3",
+    "labels": [
+      "dnb",
+      "liquid",
+      "vocal"
+    ],
+    "description": [
+      "This is my next attempt at creating some Liquid DnB.",
+      "The vocal is from splice, and actually from a country sound pack, but hopefully it fits okay. Was aiming for that indie pop style singing",
+      "I've been using stem splitting to learn about the mixing style of some of my favourite tracks with this type of sound"
+    ]
+  },
+  {
+    "slug": "dont-think-too-much",
+    "title": "Don't Think Too Much",
+    "week": 19,
+    "postedAt": "2026-05-10T23:46:00Z",
+    "seconds": 127,
+    "audio": "audio/19-dont-think-too-much.mp3",
+    "labels": [],
+    "description": [
+      "This was a bit of a rushed track, but... ☺️",
+      "Started out practising a bit of question and answer structure, but ended up with a bit of speed producing against the deadline 🙈"
+    ]
+  },
+  {
+    "slug": "new-memories",
+    "title": "New Memories",
+    "week": 20,
+    "postedAt": "2026-05-17T19:36:00Z",
+    "seconds": 166,
+    "audio": "audio/20-new-memories.mp3",
+    "labels": [
+      "dnb",
+      "vocal"
+    ],
+    "description": [
+      "For this one, I've tried out using one of the ethical AI services, voice-swap.ai",
+      "All the artists involved get paid for the training data they feed into the model",
+      "You can take a vocal and turn it into a someone else's voice, so I thought I'd find a few different Splice samples from different singers and join them together. I think it works okay, some of lyrics and not 100% clear, but it's all good for a practise track like this."
+    ]
+  },
+  {
+    "slug": "you-broken-me-into-pieces",
+    "title": "You Broke Me Into Pieces",
+    "week": 21,
+    "postedAt": "2026-05-24T23:07:00Z",
+    "seconds": 225,
+    "audio": "audio/21-you-broken-me-into-pieces.mp3",
+    "labels": [
+      "dnb",
+      "vocal"
+    ],
+    "description": [
+      "I was trying out a new plugin by Virtual Riot called Bismuth on this one. But I wish that I had started with designing a sound in there first. I found I was trying to blend it into the existing ideas, rather than making it the main element. It's \"twinkly\" synth at the start.",
+      "I'll feature it more on the next weeks track",
+      "(vocals are splice samples)"
+    ]
+  },
+  {
+    "slug": "restart",
+    "title": "Restart",
+    "week": 35,
+    "postedAt": "2026-08-30T20:23:00Z",
+    "seconds": 72,
+    "audio": "audio/35-restart.mp3",
+    "labels": [],
+    "description": [
+      "I completely fell out of the routine of submitting, so this one I'm keeping it very simple to get back into the practise.",
+      "This was meant to be my week 30 track 🙈"
+    ]
+  },
+  {
+    "slug": "look-out-for-each-other",
+    "title": "Look out for each other",
+    "week": 36,
+    "postedAt": "2026-09-05T18:37:00Z",
+    "seconds": 132,
+    "audio": "audio/36-look-out-for-each-other.mp3",
+    "labels": [
+      "ableton",
+      "jungle",
+      "sound design"
+    ],
+    "description": [
+      "Practising using the more jungle sub-sine bass in this, I normally can't help myself from making more full spectrum bass parts",
+      "This is using a very basic patch in Ableton Drift and letting Minimal Audio - Rift distortion plugin do most of the work"
+    ]
+  },
+  {
+    "slug": "mode-function",
+    "title": "Mode Function",
+    "week": 37,
+    "postedAt": "2026-09-12T14:05:00Z",
+    "seconds": 248,
+    "audio": "audio/37-mode-function.mp3",
+    "labels": [
+      "music theory"
+    ],
+    "description": [
+      "was playing around with a bit of Dorian mode, and normal functional harmony in the chords",
+      "Also practising adding more of the atmospheric background sounds, and the arrangement was partly happy accidents, dropping some of the midi onto the \"wrong\" tracks"
+    ]
+  },
+  {
+    "slug": "tone-movement",
+    "title": "Tone Movement",
+    "week": 38,
+    "postedAt": "2026-09-20T21:26:00Z",
+    "seconds": 201,
+    "audio": "audio/38-tone-movement.mp3",
+    "labels": [
+      "dnb",
+      "music theory"
+    ],
+    "description": [
+      "In this track I was practising some music theory ideas I learnt about how to connect chords and make them transition a bit more smoothly.",
+      "Also I was trying to go a bit deeper with a plugin that I've had for a while but not used so much - Filterverse"
+    ]
+  },
+  {
+    "slug": "one-forty-one",
+    "title": "One Forty One",
+    "week": 39,
+    "postedAt": "2026-09-27T23:07:00Z",
+    "seconds": 262,
+    "audio": "audio/39-one-forty-one.mp3",
+    "labels": [
+      "ableton",
+      "neuro",
+      "sound design"
+    ],
+    "description": [
+      "I've not produced at this tempo for quite a while, but was practising the more neuro style bass on this. It's almost all Ableton Live native devices, apart from some transient shaping with DS-10",
+      "The modulation in the sound design uses odd numbered repeats to give constantly evolving texture",
+      "Also I was trying to structure the production to be more playable live in Ableton. The way I organise my workflows are usually very different, so my performances are difficult to turn into tracks and vice versa. But this one is the same project for both."
+    ]
+  },
+  {
+    "slug": "diverse",
+    "title": "Diverse",
+    "week": 40,
+    "postedAt": "2026-10-04T22:00:00Z",
+    "seconds": 113,
+    "audio": "audio/40-diverse.mp3",
+    "labels": [
+      "challenge",
+      "sound design"
+    ],
+    "description": [
+      "This was made at a regular beat-makers meetup. There's a sample pack given out and the start and everyone has 3 hours to complete a track, and then we listen to what each other has made when the time's up ⏰",
+      "This is what I came up with, a lot of the sound design is done using Minimal Audio's Rift (distortion plugin)"
+    ]
+  },
+  {
+    "slug": "empty",
+    "title": "Empty",
+    "week": 41,
+    "postedAt": "2026-10-11T22:42:00Z",
+    "seconds": 156,
+    "audio": "audio/41-empty.mp3",
+    "labels": [
+      "vocal"
+    ],
+    "description": [
+      "The starting structure & chord progression of this track is taken from a song by The Cranberries",
+      "Then I've just added a Splice vocal on top for a bit of interest, and adjusted the structure to help the arrangements of introducing each of the layers"
+    ]
+  },
+  {
+    "slug": "no-change",
+    "title": "No Change",
+    "week": 42,
+    "postedAt": "2026-10-18T18:09:00Z",
+    "seconds": 292,
+    "audio": "audio/42-no-change.mp3",
+    "labels": [
+      "ableton"
+    ],
+    "description": [
+      "I've been meaning to explore Output's Arcade for a while. This uses a few samples from there and also I'm continuing to practice using mostly the native Ableton Live devices, so that I can transfer tracks directly onto the Push standalone"
+    ]
+  },
+  {
+    "slug": "rusty-croak",
+    "title": "Rusty Croak",
+    "week": 44,
+    "postedAt": "2026-11-01T23:54:00Z",
+    "seconds": 199,
+    "audio": "audio/44-rusty-croak.mp3",
+    "labels": [
+      "ableton",
+      "bass",
+      "dub",
+      "electronic",
+      "synth"
+    ],
+    "description": [
+      "I was practising creating an arrangement for tracks to make them more appropriate for mixing in a DJ set",
+      "For this I took a load of reference tracks and studied the lengths of the intros and breakdowns to see how the energy levels builds up to the drop",
+      "Also for the main bass sound I was trying to recreate the sound of a preset from a synth that I tried out recently, but that was more of a jumping off point rather that a exact replica"
+    ]
+  },
+  {
+    "slug": "lose-control",
+    "title": "Lose Control",
+    "week": 45,
+    "postedAt": "2026-11-07T17:12:00Z",
+    "seconds": 110,
+    "audio": "audio/45-lose-control.mp3",
+    "labels": [
+      "ableton",
+      "bass",
+      "dnb",
+      "electronic",
+      "synth",
+      "vocal"
+    ],
+    "description": [
+      "practising vocal effects, and chopping on this one",
+      "also trying to keep up the habit of referencing against other tracks for balancing the mix"
+    ]
+  },
+  {
+    "slug": "idea-1",
+    "title": "Idea 1",
+    "week": 46,
+    "postedAt": "2026-11-15T23:43:00Z",
+    "seconds": 223,
+    "audio": "audio/46-idea-1.mp3",
+    "labels": [
+      "ableton",
+      "bass",
+      "dubstep"
+    ],
+    "description": [
+      "I've been learning how to produce more dubstep lately, and finding my own sound with it",
+      "It's a good challenge, and this feels like progress ☺️"
+    ]
+  },
+  {
+    "slug": "trying-to-be-cool",
+    "title": "Trying to be cool",
+    "week": 48,
+    "postedAt": "2026-11-27T22:49:00Z",
+    "seconds": 138,
+    "audio": "audio/48-trying-to-be-cool.mp3",
+    "labels": [
+      "ableton",
+      "bass",
+      "dnb",
+      "electronic",
+      "minimal",
+      "sound design",
+      "synth"
+    ],
+    "description": [
+      "I've been meaning to try out making some minimal dnb for a while, this is my first proper attempt. It's been a good learning for how to make some of the mid bass sounds"
+    ]
+  },
+  {
+    "slug": "thirteen",
+    "title": "Thirteen",
+    "week": 49,
+    "postedAt": "2026-12-06T20:10:00Z",
+    "seconds": 279,
+    "audio": "audio/49-thirteen.mp3",
+    "labels": [
+      "ableton",
+      "bass",
+      "dnb",
+      "live13",
+      "music theory",
+      "synth",
+      "vocal"
+    ],
+    "description": [
+      "This is my first track that I've produced using the Ableton Live 13 Beta",
+      "Really enjoying the boring additions like multi-band racks, transient shaper and clipper ☺️",
+      "I've also really got into using the Evoke plugin by Minimal Audio for vocals. I can see lots of ways to use it in different styles",
+      "Musically I tried out a dorian harmony for this track, I'm not totally convinced that it works along with the sound design, but curious to compare what these sound are like with more conventional parts"
+    ]
+  },
+  {
+    "slug": "scissorhands",
+    "title": "Scissorhands",
+    "week": 50,
+    "postedAt": "2026-12-13T22:06:00Z",
+    "seconds": 113,
+    "audio": "audio/50-scissorhands.mp3",
+    "labels": [
+      "ableton",
+      "bass",
+      "dnb",
+      "electronic",
+      "liquid",
+      "piano",
+      "xmas"
+    ],
+    "description": [
+      "This is kind of an xmas tune, in a liquid dnb style"
+    ]
+  },
+  {
+    "slug": "go-fast",
+    "title": "Go Fast",
+    "week": 51,
+    "postedAt": "2026-12-20T23:35:00Z",
+    "seconds": 149,
+    "audio": "audio/51-go-fast.mp3",
+    "labels": [
+      "ableton",
+      "bass",
+      "dnb",
+      "electronic",
+      "synth",
+      "vocal"
+    ],
+    "description": [
+      "I had to throw away my first idea for this week, as for the first time in a long time I got some writers block",
+      "Wasn't really feeling any of the elements, so started again with a vocal sample that I could be a bit more inspired by for other ideas, and luckily still managed to finish this within in a few hours"
+    ]
+  }
+]

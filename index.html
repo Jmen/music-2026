@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>J_men: Weekly Beats 2026</title>
+  <meta name="description" content="A track a week through 2026 by J_men. Play the whole year in order, or filter it by label.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="music.playlist">
+  <meta property="og:title" content="J_men: Weekly Beats 2026">
+  <meta property="og:description" content="A track a week through 2026. Play the whole year in order, or filter it by label.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1f23'/%3E%3Cg fill='%23f4709e'%3E%3Crect x='6' y='6' width='9' height='9' rx='2'/%3E%3Crect x='17' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3Cg fill='%23596069'%3E%3Crect x='17' y='6' width='9' height='9' rx='2'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#tracks" data-skip>Skip to the tracks</a>
+
+  <main id="home" hidden>
+    <header class="intro">
+      <div>
+        <h1>J_men</h1>
+        <p class="edition">Weekly Beats 2026</p>
+      </div>
+      <div class="intro-side">
+        <p>A track a week through 2026, made for <a href="https://weeklybeats.com/j_men">WeeklyBeats</a>. Every lit pad is one you can play.</p>
+        <button class="primary" id="play-all" type="button"></button>
+      </div>
+    </header>
+
+    <section class="activity" aria-labelledby="activity-title">
+      <div class="bar">
+        <h2 id="activity-title"></h2>
+        <div class="switch" role="group" aria-label="Show activity by">
+          <button type="button" data-view="days">Days</button>
+          <button type="button" data-view="weeks">Weeks</button>
+        </div>
+      </div>
+      <div class="grid-scroll"><div id="grid" role="group" aria-label="Tracks through the year"></div></div>
+      <div class="bar activity-foot">
+        <p id="summary"></p>
+        <p class="legend"><span>Under 2 min</span><i class="level-1"></i><i class="level-2"></i><i class="level-3"></i><i class="level-4"></i><span>Over 4 min</span></p>
+      </div>
+    </section>
+
+    <section id="tracks" aria-labelledby="tracks-title" tabindex="-1">
+      <div class="bar">
+        <h2 id="tracks-title" aria-live="polite"></h2>
+        <div class="switch" role="group" aria-label="Order">
+          <button type="button" data-order="oldest">Oldest first</button>
+          <button type="button" data-order="newest">Newest first</button>
+        </div>
+      </div>
+      <div class="labels" id="filters" role="group" aria-label="Filter by label"></div>
+      <ol id="track-list"></ol>
+    </section>
+  </main>
+
+  <main id="track-page" hidden></main>
+
+  <p id="problem" role="alert" hidden></p>
+  <noscript><p>This site needs JavaScript to play music.</p></noscript>
+
+  <footer class="site-foot">All music © J_men. All rights reserved.</footer>
+
+  <section id="player" aria-label="Player" hidden></section>
+  <div id="tip" role="presentation" hidden></div>
+</body>
+</html>
