@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { arrange, neighbour, sharedLabels } from '../src/playlist.js';
 
 const tracks = [
-  { slug: 'one', week: 1, labels: ['dnb', 'vocal'] },
-  { slug: 'two', week: 2, labels: ['ambient'] },
-  { slug: 'three', week: 3, labels: ['dnb'] },
-  { slug: 'four', week: 4, labels: ['dnb', 'vocal'] },
+  { slug: 'one', postedAt: '2026-01-04T22:00:00Z', labels: ['dnb', 'vocal'] },
+  { slug: 'two', postedAt: '2026-01-10T22:00:00Z', labels: ['ambient'] },
+  { slug: 'three', postedAt: '2026-01-18T22:00:00Z', labels: ['dnb'] },
+  { slug: 'four', postedAt: '2026-01-25T22:00:00Z', labels: ['dnb', 'vocal'] },
 ];
 const slugs = (list) => list.map(({ slug }) => slug);
 const next = (list, slug) => neighbour(list, slug, 1)?.slug;
@@ -15,6 +15,12 @@ const previous = (list, slug) => neighbour(list, slug, -1)?.slug;
 test('orders tracks oldest or newest first', () => {
   assert.deepEqual(slugs(arrange(tracks, { order: 'oldest' })), ['one', 'two', 'three', 'four']);
   assert.deepEqual(slugs(arrange(tracks, { order: 'newest' })), ['four', 'three', 'two', 'one']);
+});
+
+test('live sets sit among the tracks by date', () => {
+  const withLive = [...tracks, { slug: 'gig', date: '2026-01-14', labels: ['live'] }];
+  assert.deepEqual(slugs(arrange(withLive, { order: 'oldest' })), ['one', 'two', 'gig', 'three', 'four']);
+  assert.deepEqual(slugs(arrange(withLive, { order: 'newest' })), ['four', 'three', 'gig', 'two', 'one']);
 });
 
 test('filters by label and keeps the chosen order', () => {
@@ -34,7 +40,7 @@ test('the playlist stops at either end', () => {
 
 test('when the playing track is filtered out, next carries on from where it sat in the year', () => {
   const vocal = (order) => arrange(tracks, { order, label: 'vocal' });
-  const playing = { slug: 'two', week: 2 };
+  const playing = { slug: 'two' };
   assert.equal(neighbour(vocal('oldest'), playing.slug, 1, tracks).slug, 'four');
   assert.equal(neighbour(vocal('oldest'), playing.slug, -1, tracks).slug, 'one');
   assert.equal(neighbour(vocal('newest'), playing.slug, 1, arrange(tracks, { order: 'newest' })).slug, 'one');

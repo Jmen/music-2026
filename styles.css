@@ -68,6 +68,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .level-3 { background: var(--level-3); color: var(--on-level); }
 .level-4 { background: var(--level-4); color: var(--on-level); }
 .play-toggle { width: 44px; height: 44px; border-radius: 5px; display: grid; place-items: center; flex: none; }
+.outlined { background: none; border: 2px solid var(--hot); color: var(--hot); }
 .play-toggle:hover { filter: brightness(1.12); }
 .play-toggle .icon-pause, .play-toggle.playing .icon-play { display: none; }
 .play-toggle.playing .icon-pause { display: block; }
@@ -89,14 +90,18 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 #grid .current:focus-visible { outline-color: var(--hot); }
 
 #grid .pad { height: 52px; border-radius: 5px; display: grid; place-items: center; font: 600 16px/1 var(--display); }
+/* Weeks with a live set: the same yellow, with an outline around it */
+#grid .ringed { box-shadow: inset 0 0 0 2px var(--hot), inset 0 0 0 5px var(--panel); }
 #grid span.pad { color: var(--soft); font-weight: 500; }
 .quarter { grid-column: 1; align-self: center; font-size: 12px; line-height: 1; color: var(--soft); }
 
 .activity-foot { font-size: 14px; color: var(--soft); }
 .legend { display: flex; align-items: center; gap: 4px; }
 .legend i { width: 14px; height: 14px; border-radius: 3px; }
-.legend span:first-child { margin-right: 4px; }
-.legend span:last-child { margin-left: 4px; }
+.legend span { margin: 0 4px; }
+.legend span:first-child { margin-left: 0; }
+.legend span:last-child { margin-right: 0; }
+.legend .ringed { width: 18px; height: 18px; margin-left: 10px; box-shadow: inset 0 0 0 1.5px var(--hot), inset 0 0 0 4px var(--panel); }
 
 #tip {
   position: fixed; z-index: 10; pointer-events: none; display: grid;
@@ -125,6 +130,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 #track-list .title { font-size: 17px; font-weight: 600; text-decoration-color: transparent; padding: 8px 0; }
 #track-list .title:hover { text-decoration-color: currentColor; }
 #track-list .current .title { color: var(--hot); }
+#track-list .live { color: var(--hot); font-size: 14px; }
 .row-labels, #track-list time, .length { font-size: 14px; color: var(--soft); }
 #track-list time, .length { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -184,6 +190,15 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .neighbours span { font-size: 14px; font-weight: 400; color: var(--soft); }
 .neighbours .later { margin-left: auto; text-align: right; }
 
+/* Video */
+.video { aspect-ratio: 16 / 9; margin: 32px 0; border-radius: 10px; overflow: hidden; background: #000; }
+.video > * { display: block; position: relative; width: 100%; height: 100%; border: 0; }
+.video img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.video .pad { position: absolute; inset: 0; margin: auto; width: 96px; height: 96px; border-radius: 8px; background: var(--hot); color: var(--on-hot); }
+.video .icon { width: 44px; height: 44px; }
+.video button:hover .pad { filter: brightness(1.12); }
+.video button:focus-visible { outline-offset: -3px; }
+
 /* Editor */
 .editor { display: grid; gap: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
 .editor label, .editor h2 { display: block; font: 600 15px/1.4 var(--text); margin-bottom: 8px; }
@@ -200,8 +215,9 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   .activity { padding: 16px 14px; }
   #grid { grid-template-columns: repeat(13, 1fr); gap: 3px; }
   #grid .pad { height: 38px; font-size: 13px; border-radius: 3px; }
+  #grid .ringed { box-shadow: inset 0 0 0 1px var(--hot), inset 0 0 0 2.5px var(--panel); }
   .quarter { display: none; }
-  #track-list li { grid-template-columns: 44px 24px minmax(0, 1fr) auto; gap: 0 12px; }
+  #track-list li { grid-template-columns: 44px 28px minmax(0, 1fr) auto; gap: 0 12px; }
   #track-list .row-labels { grid-column: 3; grid-row: 2; margin-top: -6px; padding-bottom: 4px; }
   #track-list .pad, #track-list .week { grid-row: 1 / span 2; }
   #track-list time { display: none; }

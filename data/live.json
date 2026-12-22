@@ -1,0 +1,40 @@
+[
+  {
+    "slug": "synth-club",
+    "title": "Synth Club",
+    "date": "2026-08-14",
+    "seconds": 566,
+    "video": "video/synth-club.mp4",
+    "still": "video/synth-club.jpg",
+    "labels": [
+      "live performance"
+    ],
+    "description": []
+  },
+  {
+    "slug": "bpm-11",
+    "title": "BPM 11",
+    "date": "2026-09-25",
+    "seconds": 372,
+    "youtube": "Di0DQfG-VxY",
+    "labels": [
+      "live performance"
+    ],
+    "description": [
+      "Really great fun to perform in the cipher at @BLOCKPOWERMUSIC"
+    ]
+  },
+  {
+    "slug": "bpm-13",
+    "title": "BPM 13",
+    "date": "2026-11-20",
+    "seconds": 125,
+    "youtube": "0uZOUmwTLRg",
+    "startsAt": 1953,
+    "endsAt": 2078,
+    "labels": [
+      "live performance"
+    ],
+    "description": []
+  }
+]

@@ -9,23 +9,42 @@ const emptyWeekTip = ({ week, lastDay }, status) => ({
   ahead: `Week ${week}, still to come`,
 })[status];
 
-const litPad = (track, onPlay) => el('button', {
+const trackPad = (track, live, onPlay) => el('button', {
   type: 'button',
-  class: `pad level-${lengthLevel(track.seconds)}`,
+  class: `pad level-${lengthLevel(track.seconds)}${live.length ? ' ringed' : ''}`,
   'data-slug': track.slug,
   'data-play': true,
-  'data-tip': `${track.title}\nWeek ${track.week}, ${shortDay(track.postedAt)}, ${clock(track.seconds)}`,
+  'data-tip': [
+    track.title,
+    `Week ${track.week}, ${shortDay(track.postedAt)}, ${clock(track.seconds)}`,
+    ...live.map((set) => `Live at ${set.title}, ${shortDay(set.date)}`),
+  ].join('\n'),
   onclick: () => onPlay(track),
 }, String(track.week));
 
-// One pad per week, 13 to a row, so each row is a quarter of the year.
-export const renderGrid = (container, { tracks, now, onPlay }) => {
+const livePad = (set, week, onWatch) => el('button', {
+  type: 'button',
+  class: `pad level-${lengthLevel(set.seconds)} ringed`,
+  'aria-label': `Watch ${set.title}`,
+  'data-tip': `${set.title}\nWeek ${week}, live on ${shortDay(set.date)}, ${clock(set.seconds)}`,
+  onclick: () => onWatch(set),
+}, String(week));
+
+// One pad per week, 13 to a row, so each row is a quarter of the year. A week with both a track and a
+// live set plays the track, unless the filter leaves only the live set.
+export const renderGrid = (container, { tracks, live, isShown, now, onPlay, onWatch }) => {
   const quarters = ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'].map((quarter, index) => (
     el('span', { class: 'quarter', style: `grid-row:${index + 1}` }, quarter)));
-  const pads = buildYear(tracks).map((entry) => {
-    if (entry.track) return litPad(entry.track, onPlay);
-    const status = weekStatus(entry, now);
-    return el('span', { class: `pad ${status}`, 'data-tip': emptyWeekTip(entry, status) }, String(entry.week));
+  const pads = buildYear(tracks, live).map((entry) => {
+    const items = [entry.track, ...entry.live].filter(Boolean);
+    if (!items.length) {
+      const status = weekStatus(entry, now);
+      return el('span', { class: `pad ${status}`, 'data-tip': emptyWeekTip(entry, status) }, String(entry.week));
+    }
+    const item = items.find(isShown) ?? items[0];
+    const pad = item.live ? livePad(item, entry.week, onWatch) : trackPad(item, entry.live, onPlay);
+    pad.classList.toggle('dimmed', !isShown(item));
+    return pad;
   });
   container.replaceChildren(...quarters, ...pads);
 };
@@ -36,8 +55,8 @@ export const setUpTips = (container, tip) => {
   const show = ({ target, pointerType }) => {
     const pad = target.closest('[data-tip]');
     if (!pad || pointerType === 'touch') return hide();
-    const [title, detail] = pad.dataset.tip.split('\n');
-    tip.replaceChildren(el('strong', {}, title), ...(detail ? [el('span', {}, detail)] : []));
+    const [title, ...details] = pad.dataset.tip.split('\n');
+    tip.replaceChildren(el('strong', {}, title), ...details.map((detail) => el('span', {}, detail)));
     tip.hidden = false;
     const box = pad.getBoundingClientRect();
     const half = tip.offsetWidth / 2;

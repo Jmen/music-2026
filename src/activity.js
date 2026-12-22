@@ -4,11 +4,17 @@ const DAY = 24 * 60 * 60 * 1000;
 const WEEK = 7 * DAY;
 export const WEEKS = 52;
 
-export const buildYear = (tracks) => {
+// Tracks know their WeeklyBeats week. Live sets only have a date.
+const weekOf = ({ week, date }) => week ?? Math.floor((Date.parse(date) - START) / WEEK) + 1;
+
+export const activeWeeks = (items) => [...new Set(items.map(weekOf))].sort((a, b) => a - b);
+
+export const buildYear = (tracks, live = []) => {
   const byWeek = new Map(tracks.map((track) => [track.week, track]));
   return Array.from({ length: WEEKS }, (_, index) => ({
     week: index + 1,
     track: byWeek.get(index + 1) ?? null,
+    live: live.filter((set) => weekOf(set) === index + 1),
     lastDay: new Date(START + (index + 1) * WEEK - DAY).toISOString().slice(0, 10),
   }));
 };
@@ -20,8 +26,8 @@ export const weekStatus = ({ week, track }, now) => {
   return now < starts + WEEK ? 'open' : 'missed';
 };
 
-export const longestStreak = (tracks) => {
-  const weeks = tracks.map(({ week }) => week).sort((a, b) => a - b);
+export const longestStreak = (items) => {
+  const weeks = activeWeeks(items);
   let best = null;
   let from = null;
   weeks.forEach((week, index) => {

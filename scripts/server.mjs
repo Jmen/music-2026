@@ -11,6 +11,8 @@ const TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
+  '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
 };
 
@@ -35,14 +37,16 @@ const readRange = (header, size) => {
 };
 
 export const createSiteServer = (root) => {
-  const tracksFile = join(root, 'data/tracks.json');
+  const dataFiles = ['data/tracks.json', 'data/live.json'].map((path) => join(root, path));
   let lastSave = Promise.resolve();
 
   const saveEdit = async (slug, edit) => {
-    const tracks = applyEdit(JSON.parse(await readFile(tracksFile, 'utf8')), slug, edit);
-    await writeFile(`${tracksFile}.part`, toFile(tracks));
-    await rename(`${tracksFile}.part`, tracksFile);
-    return tracks.find((track) => track.slug === slug);
+    const lists = await Promise.all(dataFiles.map(async (file) => ({ file, items: JSON.parse(await readFile(file, 'utf8')) })));
+    const { file, items } = lists.find((list) => list.items.some((item) => item.slug === slug)) ?? lists[0];
+    const edited = applyEdit(items, slug, edit);
+    await writeFile(`${file}.part`, toFile(edited));
+    await rename(`${file}.part`, file);
+    return edited.find((item) => item.slug === slug);
   };
 
   const handleEdit = async (request, response, slug) => {

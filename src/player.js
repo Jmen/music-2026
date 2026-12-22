@@ -27,6 +27,8 @@ export const createPlayer = ({ getNeighbour, onChange, onTime, onProblem }) => {
     else play(chosen);
   };
 
+  const pause = () => audio.pause();
+
   const move = (step) => {
     if (step < 0 && audio.currentTime > 3) {
       audio.currentTime = 0;
@@ -65,7 +67,7 @@ export const createPlayer = ({ getNeighbour, onChange, onTime, onProblem }) => {
   audio.addEventListener('error', () => track && onProblem(track));
 
   return {
-    play, toggle, move, seek,
+    play, pause, toggle, move, seek,
     // Loudness is not heard evenly, so squaring the level makes the slider feel even.
     setVolume(level) { audio.volume = level ** 2; },
     get track() { return track; },

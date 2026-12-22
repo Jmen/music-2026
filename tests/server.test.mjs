@@ -20,6 +20,7 @@ before(async () => {
   await writeFile(join(folder, 'site/data/tracks.json'), JSON.stringify(
     ['go-fast', 'jump'].map((slug) => ({ slug, labels: [], description: [] })),
   ));
+  await writeFile(join(folder, 'site/data/live.json'), JSON.stringify([{ slug: 'gig', labels: [], description: [] }]));
   server = createSiteServer(join(folder, 'site'));
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   site = `http://127.0.0.1:${server.address().port}`;
@@ -53,6 +54,14 @@ test('saves an edit to the data file', async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { slug: 'go-fast', labels: ['vocal'], description: ['New words'] });
   assert.deepEqual((await saved())[0].description, ['New words']);
+});
+
+test('saves an edit to a live set in its own file', async () => {
+  const tracks = await saved();
+  assert.equal((await save('gig', { description: 'Great night', labels: ['live'] })).status, 200);
+  const live = JSON.parse(await readFile(join(folder, 'site/data/live.json'), 'utf8'));
+  assert.deepEqual(live, [{ slug: 'gig', labels: ['live'], description: ['Great night'] }]);
+  assert.deepEqual(await saved(), tracks);
 });
 
 test('keeps both edits when two are saved at once', async () => {

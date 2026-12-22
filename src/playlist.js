@@ -1,6 +1,10 @@
-export const arrange = (tracks, { order, label = null }) => tracks
+// Tracks have the time they were posted, and live sets the date they were played.
+const when = ({ date, postedAt }) => date ?? postedAt;
+const byDate = (a, b) => (when(a) < when(b) ? -1 : 1);
+
+export const arrange = (items, { order, label = null }) => items
   .filter(({ labels }) => !label || labels.includes(label))
-  .sort((a, b) => (order === 'newest' ? b.week - a.week : a.week - b.week));
+  .sort((a, b) => (order === 'newest' ? byDate(b, a) : byDate(a, b)));
 
 // The next (step 1) or previous (step -1) track in the list on screen. If the playing track has been
 // filtered out of that list, look outwards from where it sits in the full running order.

@@ -1,47 +1,65 @@
-import { clock, el, formatDate, icon } from './dom.js';
+import { clock, el, formatDate } from './dom.js';
 import { canEdit, createEditor, hasDraft } from './editor.js';
+import { watchUrl } from './video.js';
 
 const withLinks = (text) => text.split(/(https?:\/\/\S+)/).map((part, index) => (
   index % 2 ? el('a', { href: part }, part.replace(/^https?:\/\/(www\.)?/, '')) : part));
 
-const neighbourLink = (track, direction) => track && el('a', { class: direction, href: `#/${track.slug}` },
-  el('span', {}, `Week ${track.week}`), track.title);
+const kind = (item) => (item.live ? 'Live' : `Week ${item.week}`);
 
-export const renderTrackPage = (container, {
-  track, tracks, scrubber, editing, onToggle, onLabel, onEdit, onSaved, onCancel,
-}) => {
-  const position = tracks.indexOf(track);
-  const next = tracks[position + 1];
-  const showEditor = canEdit && (editing || hasDraft(track.slug));
+const facts = (item) => {
+  const date = item.date ?? item.postedAt;
+  return el('p', { class: 'facts' },
+    el('span', {}, kind(item)),
+    el('time', { datetime: date }, formatDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })),
+    el('span', {}, clock(item.seconds)),
+    item.youtube ? el('a', { href: watchUrl(item) }, 'Watch on YouTube') : null);
+};
 
-  const words = () => el('div', { class: 'words' },
-    track.description.length
-      ? track.description.map((paragraph) => el('p', {}, withLinks(paragraph)))
-      : el('p', { class: 'hint' }, 'No description.'),
-    el('div', { class: 'labels' }, track.labels.map((label) => el('button', {
+const neighbourLink = (item, direction) => item && el('a', { class: direction, href: `#/${item.slug}` },
+  el('span', {}, kind(item)), item.title);
+
+// The page for a track or a live set. `media` is its waveform or video.
+export const renderTrackPage = (container, { item, items, media, editing, onLabel, onSaved }) => {
+  const position = items.indexOf(item);
+  const next = items[position + 1];
+
+  const words = ({ description, labels }) => el('div', { class: 'words' },
+    description.map((paragraph) => el('p', {}, withLinks(paragraph))),
+    canEdit && !description.length ? el('p', { class: 'hint' }, 'No description yet.') : null,
+    el('div', { class: 'labels' }, labels.map((label) => el('button', {
       type: 'button', class: 'label', onclick: () => onLabel(label),
     }, label))),
-    canEdit ? el('button', { type: 'button', class: 'secondary', onclick: onEdit }, 'Edit description and labels') : null);
+    canEdit ? el('button', { type: 'button', class: 'secondary', onclick: () => edit() }, 'Edit description and labels') : null);
+
+  const editor = () => createEditor(item, {
+    allLabels: [...new Set(items.flatMap(({ labels }) => labels))].sort(),
+    next,
+    onSaved: (saved, then) => {
+      item = { ...item, ...saved };
+      onSaved(item, then);
+      if (!then) show(words(item));
+    },
+    onCancel: () => show(words(item)),
+  });
+
+  // Swaps only the words, so that a video keeps playing while they are edited.
+  let shown = canEdit && (editing || hasDraft(item.slug)) ? editor() : words(item);
+  const show = (node) => {
+    shown.replaceWith(node);
+    shown = node;
+  };
+  const edit = () => {
+    show(editor());
+    shown.querySelector('textarea').focus();
+  };
 
   container.replaceChildren(
     el('a', { class: 'back', href: '#/' }, 'All tracks'),
-    el('header', {},
-      el('h1', { tabindex: '-1' }, track.title),
-      el('p', { class: 'facts' },
-        el('span', {}, `Week ${track.week}`),
-        el('time', { datetime: track.postedAt }, formatDate(track.postedAt, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })),
-        el('span', {}, clock(track.seconds)))),
-    el('div', { class: 'deck' },
-      el('button', {
-        type: 'button', class: 'pad play-toggle', 'data-slug': track.slug, 'data-play': true, onclick: () => onToggle(track),
-      }, icon('play'), icon('pause')),
-      scrubber),
-    showEditor
-      ? createEditor(track, {
-        allLabels: [...new Set(tracks.flatMap(({ labels }) => labels))].sort(), next, onSaved, onCancel,
-      })
-      : words(),
+    el('header', {}, el('h1', { tabindex: '-1' }, item.title), facts(item)),
+    media,
+    shown,
     el('nav', { class: 'neighbours', 'aria-label': 'Other tracks' },
-      neighbourLink(tracks[position - 1], 'earlier'), neighbourLink(next, 'later')),
+      neighbourLink(items[position - 1], 'earlier'), neighbourLink(next, 'later')),
   );
 };

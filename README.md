@@ -1,6 +1,6 @@
 # Weekly Beats 2026
 
-A year of tracks by J_men, made for [WeeklyBeats](https://weeklybeats.com/j_men): one playable grid of the year, a playlist you can order and filter, and a page for each track.
+A year of tracks by J_men, made for [WeeklyBeats](https://weeklybeats.com/j_men): one playable grid of the year, a playlist you can order and filter, and a page for each track and live set.
 
 It is a plain static site with no build step and nothing to install. You need Node 20 or later, plus `ffmpeg` for adding tracks.
 
@@ -29,6 +29,21 @@ npm run sync
 ```
 
 This downloads new audio, measures its length, draws its waveform and adds it to `data/tracks.json`. Your existing titles, descriptions and labels are never overwritten. If you replace the audio for a track on WeeklyBeats, `sync` picks up the new file.
+
+## Add a live set
+
+Live sets are listed in `data/live.json`. Copy an entry and change its details. Each one needs either:
+
+- `youtube`: the video's ID, with `startsAt` and `endsAt` in seconds if your set is part of a longer video
+- `video`: a file in `video/`, with a `still` picture to show before it plays
+
+GitHub refuses files over 100 MB, so make a smaller copy of a phone video first. Keep the original in `originals/`, which is never uploaded:
+
+```bash
+ffmpeg -i originals/my-set.mp4 -map_metadata -1 -vf scale=1280:-2 -c:v libx264 -b:v 1050k -maxrate 2200k -bufsize 4400k -c:a aac -b:a 192k -movflags +faststart video/my-set.mp4
+```
+
+That suits a set of about 10 minutes. For a longer one, lower `1050k`, or put it on YouTube.
 
 ## Test it
 
