@@ -30,7 +30,7 @@ Upload the track to WeeklyBeats, then run:
 npm run sync
 ```
 
-This downloads new audio, measures its length, draws its waveform and adds it to `data/tracks.json`. Your existing titles, descriptions and labels are never overwritten. If you replace the audio for a track on WeeklyBeats, `sync` picks up the new file.
+This downloads new audio, measures its length, waveform and movement (its drums and loudness, for the visuals), and adds it to `data/tracks.json`. Your existing titles, descriptions and labels are never overwritten. If you replace the audio for a track on WeeklyBeats, `sync` picks up the new file.
 
 ## Add a live set
 

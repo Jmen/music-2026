@@ -1,10 +1,9 @@
-// Pulls the year's tracks from WeeklyBeats into data/tracks.json and audio/.
+// Pulls the year's tracks from WeeklyBeats into data/ and audio/.
 // Safe to re-run: it keeps your edits, and skips audio that has not changed.
-import { execFile } from 'node:child_process';
 import { readFile, rename, stat, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { decode } from './audio.mjs';
 import { mergeSynced, toFile } from './catalogue.mjs';
+import { saveMovement } from './movement.mjs';
 import { parseProfile, parseTrackPage } from './weeklybeats.mjs';
 
 const ARTIST = 'j_men';
@@ -13,7 +12,6 @@ const WAVEFORM_BARS = 160;
 const AT_ONCE = 5;
 
 const root = new URL('../', import.meta.url);
-const run = promisify(execFile);
 
 const get = async (url, options) => {
   const response = await fetch(url, options);
@@ -40,15 +38,10 @@ const downloadIfChanged = async (url, file) => {
   return true;
 };
 
-// Decodes to quiet mono audio once, giving both the length and the waveform bars.
+// Decodes to low quality audio once, giving both the length and the waveform bars.
 const measure = async (file) => {
   const rate = 8000;
-  const { stdout } = await run(
-    'ffmpeg',
-    ['-v', 'error', '-i', fileURLToPath(file), '-ac', '1', '-ar', String(rate), '-f', 's16le', '-'],
-    { encoding: 'buffer', maxBuffer: 256 * 1024 * 1024 },
-  );
-  const samples = new Int16Array(stdout.buffer, stdout.byteOffset, Math.floor(stdout.length / 2));
+  const samples = await decode(file, rate);
   const perBar = Math.ceil(samples.length / WAVEFORM_BARS);
   const loudness = Array.from({ length: WAVEFORM_BARS }, (_, bar) => {
     const slice = samples.subarray(bar * perBar, (bar + 1) * perBar);
@@ -68,6 +61,7 @@ const syncTrack = async (slug) => {
   const file = new URL(audio, root);
   if (await downloadIfChanged(audioUrl, file)) console.log(`  downloaded week ${track.week}: ${track.title}`);
   const { seconds, waveform } = await measure(file);
+  await saveMovement(file, new URL(`data/movement/${slug}.bin`, root));
   return { track: { ...track, seconds, audio, labels, description }, waveform };
 };
 
