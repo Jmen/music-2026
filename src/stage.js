@@ -1,27 +1,35 @@
 // The screen on a track page: draws the visual that suits the track, in time with the player.
 import { el, icon } from './dom.js';
 import { calm, readMovement } from './movement.js';
-import { chooseVisual, VISUALS } from './visuals/index.js';
+import { readNotes } from './notes.js';
+import { chooseVisual, FOLLOWS_NOTES, VISUALS } from './visuals/index.js';
 
 const MOST_PIXELS = 2200000; // enough for a sharp picture without tiring a phone
 const CONTROLS_STAY = 2500; // milliseconds
 
 const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const loadSong = async (slug) => {
-  const response = await fetch(`data/movement/${slug}.bin`);
-  if (!response.ok) throw new Error(`The movement of ${slug} answered ${response.status}`);
-  return readMovement(new Uint8Array(await response.arrayBuffer()));
+const load = async (path) => {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`${path} answered ${response.status}`);
+  return new Uint8Array(await response.arrayBuffer());
 };
-const songs = new Map();
-const getSong = (slug) => {
-  if (!songs.has(slug)) {
-    songs.set(slug, loadSong(slug).catch((error) => {
-      songs.delete(slug);
+const loaded = new Map();
+const getOnce = (path, read) => {
+  if (!loaded.has(path)) {
+    loaded.set(path, load(path).then(read).catch((error) => {
+      loaded.delete(path);
       throw error;
     }));
   }
-  return songs.get(slug);
+  return loaded.get(path);
+};
+const getSong = async (slug, visual) => {
+  const song = await getOnce(`data/movement/${slug}.bin`, readMovement);
+  if (!FOLLOWS_NOTES.has(visual)) return song;
+  // These visuals still work without the notes, only less closely.
+  const notes = await getOnce(`data/notes/${slug}.bin`, readNotes).catch(console.error);
+  return { ...song, notes };
 };
 
 const readColours = () => {
@@ -55,7 +63,8 @@ const createClock = (player) => {
 };
 
 // `track` is the one the page is about. In full screen the stage follows the playlist instead.
-export const createStage = (track, { player, rules, onMovedOn }) => {
+// `only` names a visual to use for every track, whatever its labels.
+export const createStage = (track, { player, rules, only, onMovedOn }) => {
   const canvas = el('canvas', { 'aria-hidden': 'true', onclick: () => player.toggle(shown.track) });
   const caption = el('p', { class: 'stage-title' });
   const sizeButton = el('button', { type: 'button', onclick: () => (node.classList.contains('filled') ? leave() : fill()) });
@@ -99,9 +108,9 @@ export const createStage = (track, { player, rules, onMovedOn }) => {
   const show = async (next) => {
     shown = { track: next };
     caption.replaceChildren(next.title, el('span', {}, `Week ${next.week}`));
-    const song = await getSong(next.slug);
-    if (shown.track.slug !== next.slug) return;
-    const visual = chooseVisual(next.labels, rules);
+    const visual = VISUALS[only] ? only : chooseVisual(next.labels, rules);
+    const song = await getSong(next.slug, visual);
+    if (shown.track !== next) return;
     node.dataset.visual = visual;
     shown = { track: next, song, calmer: calm(song), highlight: findHighlight(song), draw: VISUALS[visual]() };
     node.classList.add('ready');

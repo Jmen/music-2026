@@ -1,7 +1,11 @@
 [
   { "label": "ambient", "visual": "fog" },
   { "label": "liquid", "visual": "ribbons" },
+  { "label": "neuro", "visual": "nerves" },
   { "label": "dubstep", "visual": "wobble" },
   { "label": "jungle", "visual": "slices" },
+  { "label": "melodic", "visual": "ridges" },
+  { "label": "minimal", "visual": "orbits" },
+  { "label": "dancefloor", "visual": "pressure" },
   { "label": "dnb", "visual": "tunnel" }
 ]

@@ -181,3 +181,40 @@ test('the record opens, closes and takes a hit without a jump', () => {
     last = now;
   }
 });
+
+test('the ridges rise where the notes are', () => {
+  // Where the highest point of a line near the front is, across the stage, when only one of 36 notes sounds.
+  const peakOf = (note) => {
+    const song = { ...busySong, notes: { at: () => Array.from({ length: 36 }, (_, index) => (index === note ? 1 : 0)) } };
+    const lines = sketch('ridges', { time: 2.6, song }).join('\n').split('beginPath')
+      .map((line) => [...line.matchAll(/(?:move|line)To ([\d.-]+),([\d.-]+)/g)].map(([, x, y]) => [Number(x), Number(y)]));
+    return lines.at(-8).reduce((highest, point) => (point[1] < highest[1] ? point : highest))[0];
+  };
+  const [low, middle, high] = [2, 18, 34].map(peakOf);
+  assert.ok(low < middle - 100 && middle < high - 100, `${[low, middle, high]}`);
+});
+
+test('the dancefloor is squeezed tight before a drop, and thrown open by it', () => {
+  // Bass, eight seconds without it, then bass again.
+  const song = createSong(30, { loudness: (frame, band) => (band > 1 || frame < 240 || frame >= 480 ? 1 : 0), isHit: () => false });
+  const width = (time) => {
+    const across = sketch('pressure', { time, song }).filter((instruction) => instruction.startsWith('arc'))
+      .map((instruction) => Number(instruction.replace('arc ', '').split(',')[0]));
+    return Math.max(...across) - Math.min(...across);
+  };
+  const [playing, squeezed, open] = [4, 15.8, 17.5].map(width);
+  assert.ok(squeezed < playing * 0.75 && open > squeezed * 1.3, `${[playing, squeezed, open]}`);
+});
+
+test('a kick fires outwards through the nerves, and a snare fires inwards', () => {
+  // How far from the middle the nerves that are firing are, on average. Those are drawn larger.
+  const firing = (drums, time) => {
+    const nerves = sketch('nerves', { time, song: createBusySong({ drums }) }).filter((instruction) => instruction.startsWith('arc'))
+      .map((instruction) => instruction.replace('arc ', '').split(',').map(Number)).slice(1);
+    const lit = nerves.filter(([, , size]) => size > 5);
+    return average(lit.map(([x, y]) => Math.hypot((x - 410) / 2, y - 205)));
+  };
+  // Drums are 10 frames apart: a kick at 5.33 seconds and a snare at 5.67.
+  assert.ok(firing(['kick'], 5.75) > firing(['kick'], 5.45) * 1.5, `${[5.45, 5.75].map((time) => firing(['kick'], time))}`);
+  assert.ok(firing(['snare'], 6.05) < firing(['snare'], 5.75) * 0.8, `${[5.75, 6.05].map((time) => firing(['snare'], time))}`);
+});

@@ -32,10 +32,16 @@ Each track page has a visual that follows the music. A track's labels decide whi
 | `ribbons` | Silk ribbons that swell with the bass and voice, billow on the kick and shimmer on the snare | `liquid` |
 | `wobble` | One heavy pad, bent by the bass | `dubstep` |
 | `slices` | A sliced record, whole when little is going on and further apart as more does | `jungle` |
+| `ridges` | The tune as a range of peaks, travelling into the distance | `melodic` |
+| `nerves` | A web of nerves that kicks fire outwards through and snares fire inwards | `neuro` |
+| `orbits` | A solar system, each orbit glowing with its own part of the sound | `minimal` |
+| `pressure` | A field of dots, squeezed in the build and thrown open by the drop | `dancefloor` |
 | `tunnel` | A tunnel of pads that kicks and snares light up as they fly towards you, glowing with the bass | `dnb` |
 | `pads` | The year's 52 pads, lit like a Launchpad | everything else |
 
 The first line that matches a track wins, which is why `liquid` comes before `dnb`. If you rename a label, rename it there too.
+
+To try a visual on any track while the site runs on your own machine, add its name to the address: http://localhost:3020/?try=nerves#/go-fast. It stays on until you take it out again.
 
 To change how a visual looks, edit its file in `src/visuals/`. Keep big areas from flashing more than three times a second, which can trigger seizures: let light fade slowly, and keep the brightest parts small.
 

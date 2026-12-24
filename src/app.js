@@ -1,5 +1,6 @@
 import { activeWeeks, lengthLevel, longestStreak, WEEKS } from './activity.js';
 import { clock, el, formatDate, icon, longClock } from './dom.js';
+import { canEdit } from './editor.js';
 import { renderGrid, setUpTips } from './grid.js';
 import { createPlayer, createScrubber, createVolumeControl } from './player.js';
 import { arrange, neighbour, sharedLabels } from './playlist.js';
@@ -195,6 +196,7 @@ const openStage = (track) => {
   const opened = createStage(track, {
     player,
     rules: state.visuals,
+    only: canEdit && new URLSearchParams(window.location.search).get('try'),
     onMovedOn: ({ slug }) => { window.location.hash = `#/${slug}`; },
   });
   // The visual is an extra: without it, the page still has everything needed to play the track.
