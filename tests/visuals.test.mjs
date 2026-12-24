@@ -53,14 +53,16 @@ const createSketchbook = () => {
 };
 
 const colours = { page: '#131517', panel: '#1c1f23', pad: '#2c3137', ink: '#eef0f2', hot: '#f8d41e', deep: '#d4a508', bright: '#fbde46' };
-// Three seconds of silence, then every band pulsing, with kicks and snares taking turns if they are wanted.
-const createBusySong = ({ drums }) => readMovement(Uint8Array.from({ length: 12 * FRAMES_PER_SECOND * FRAME_SIZE }, (_, index) => {
+const createSong = (seconds, { loudness, isHit }) => readMovement(Uint8Array.from({ length: seconds * FRAMES_PER_SECOND * FRAME_SIZE }, (_, index) => {
   const frame = Math.floor(index / FRAME_SIZE);
-  const drum = (index % FRAME_SIZE) - BANDS;
-  if (frame < 90) return 0;
-  if (drum >= 0) return drums.includes(DRUMS[drum]) && frame % 20 === drum * 10 ? 200 : 0;
-  return 255 * Math.exp(-(frame % 10) / 6);
+  const place = index % FRAME_SIZE;
+  return place < BANDS ? 255 * loudness(frame, place) : 200 * isHit(frame, DRUMS[place - BANDS]);
 }));
+// Three seconds of silence, then every band pulsing, with kicks and snares taking turns if they are wanted.
+const createBusySong = ({ drums }) => createSong(12, {
+  loudness: (frame) => (frame < 90 ? 0 : Math.exp(-(frame % 10) / 6)),
+  isHit: (frame, drum) => frame >= 90 && drums.includes(drum) && frame % 20 === DRUMS.indexOf(drum) * 10,
+});
 const busySong = createBusySong({ drums: ['kick', 'snare'] });
 const silentSong = readMovement(new Uint8Array(FRAME_SIZE * FRAMES_PER_SECOND));
 
@@ -128,6 +130,54 @@ test('drums ease the ribbons in and out without a jump', () => {
   for (let frame = 0; frame < 60; frame += 1) {
     const now = moved(['kick', 'snare'], 5 + frame / 60).flat();
     if (last) assert.ok(furthest(now.map((distance, index) => distance - last[index])) < 12, `at frame ${frame}`);
+    last = now;
+  }
+});
+
+// Six seconds of a low hum, six with a kick and more of the sound, then six with everything going.
+const buildingSong = createSong(18, {
+  loudness: (frame, band) => (band < [2, 5, BANDS][Math.floor(frame / 180)] ? 1 : 0),
+  isHit: (frame, drum) => (frame >= 360 ? frame % 20 === DRUMS.indexOf(drum) * 10 : frame >= 180 && drum === 'kick' && frame % 30 === 0),
+});
+// How far each piece of the record is from where it belongs. Each is put in its place, then the record is lined up behind it.
+const strayed = (time, song = buildingSong) => {
+  const steps = sketch('slices', { time, song }).filter((instruction) => instruction.startsWith('translate'))
+    .map((instruction) => instruction.replace('translate ', '').split(',').map(Number));
+  return Array.from({ length: Math.floor(steps.length / 2) }, (_, piece) => {
+    const [[x, y], [backX, backY]] = [steps[piece * 2], steps[piece * 2 + 1]];
+    return [x + backX - 410, y + backY - 205];
+  });
+};
+const average = (values) => values.reduce((sum, value) => sum + value, 0) / (values.length || 1);
+const howFarApart = (time) => average(strayed(time).map(([x, y]) => Math.hypot(x, y)));
+
+test('the record is whole when little is going on, and comes further apart as more does', () => {
+  assert.equal(howFarApart(3), 0);
+  assert.ok(howFarApart(9) > 5, `${howFarApart(9)}`);
+  assert.ok(howFarApart(15) > howFarApart(9) * 2, `${howFarApart(15)}`);
+});
+
+test('each piece of the record always goes its own way, rather than somewhere new on every hit', () => {
+  const [once, later] = [strayed(14.1), strayed(16.55)];
+  once.forEach(([x, y], piece) => {
+    const [laterX, laterY] = later[piece];
+    const alike = (x * laterX + y * laterY) / (Math.hypot(x, y) * Math.hypot(laterX, laterY));
+    assert.ok(alike > 0.9, `piece ${piece}: ${alike}`);
+  });
+});
+
+test('the record opens, closes and takes a hit without a jump', () => {
+  let last = null;
+  for (let frame = 0; frame < 9 * 60; frame += 1) {
+    const now = strayed(5 + frame / 60);
+    if (last) {
+      // The record is drawn in one go while it is whole, with every piece in its place.
+      now.forEach(([x, y], piece) => {
+        const [lastX, lastY] = last[piece] ?? [0, 0];
+        const jump = Math.hypot(x - lastX, y - lastY);
+        assert.ok(jump < 12, `piece ${piece} jumps ${jump.toFixed(1)} at ${(5 + frame / 60).toFixed(2)} seconds`);
+      });
+    }
     last = now;
   }
 });

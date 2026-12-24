@@ -1,7 +1,7 @@
 // Liquid: silk ribbons, from the bass at the bottom to the voice at the top. Swells enter on the left and roll along them,
 // and are the biggest movement here. Drums are gentler, and spread out from the middle: a kick makes the lower ribbons
 // billow, and a snare sends a white shimmer along the upper ones.
-import { channels, clamp, mix, smoothstep, wipe } from './shapes.js';
+import { channels, clamp, gently, mix, passing, wipe } from './shapes.js';
 
 const BANDS_OF = [[4, 5], [3, 4], [2, 3], [1, 2], [0, 1]]; // what each ribbon follows, from the top one down
 const DRUM_OF = ['snare', 'snare', null, 'kick', 'kick'];
@@ -10,21 +10,20 @@ const POINTS = 96; // enough for the shimmer to be a curve
 const STOPS = 24;
 const CROSSING = 1.6; // seconds for a swell to cross the screen
 
-// Seconds before a drum is heard that it starts to show, so that it can ease in and still be on time.
-// A kick moves the ribbons much further than a snare, so it needs longer to do it smoothly.
+// Seconds before a drum is heard that it starts to show. A kick moves the ribbons much further than a snare,
+// so it needs longer to do it smoothly.
 const EARLY = { kick: 0.17, snare: 0.09 };
 const LASTS = 1.05; // seconds for a drum to fade away
 const SPEED = 0.5; // screens a second
 const WIDE = { kick: 0.13, snare: 0.1 }; // how much of the screen a drum covers
 
-const gently = (share) => smoothstep(clamp(share));
 const bump = (distance, wide) => Math.exp(-((distance / wide) ** 2));
 
 // How strongly a drum is felt at a place across the screen, from 0 to 1.
 const feel = (hits, kind, time, x) => clamp(hits.reduce((sum, hit) => {
   if (hit.kind !== kind) return sum;
   const age = time - hit.time;
-  const strength = mix(0.6, 1, hit.strength) * gently((age + EARLY[kind]) / EARLY[kind]) * (1 - gently(age / LASTS));
+  const strength = mix(0.6, 1, hit.strength) * passing(age, EARLY[kind], LASTS);
   const spread = Math.max(0, age) * SPEED;
   const [left, right] = [bump(x - 0.5 + spread, WIDE[kind]), bump(x - 0.5 - spread, WIDE[kind])];
   return sum + strength * (left + right - left * right);

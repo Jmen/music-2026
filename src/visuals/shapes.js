@@ -3,8 +3,10 @@
 export const TURN = Math.PI * 2;
 export const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 export const mix = (from, to, share) => from + (to - from) * share;
-export const ease = (share) => 1 - (1 - clamp(share)) ** 3;
 export const smoothstep = (share) => share * share * share * (share * (share * 6 - 15) + 10); // starts and stops gently
+export const gently = (share) => smoothstep(clamp(share));
+// How strongly a drum is felt, from 0 to 1. It starts just before the drum is heard, so that it can ease in and still be on time.
+export const passing = (age, early, lasts) => gently((age + early) / early) * (1 - gently(age / lasts));
 
 // Looks random, but always gives the same answer for the same numbers, so a moment is always drawn the same way.
 export const scatter = (a, b = 0) => {

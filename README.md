@@ -31,7 +31,7 @@ Each track page has a visual that follows the music. A track's labels decide whi
 | `fog` | A light moving behind mist | `ambient` |
 | `ribbons` | Silk ribbons that swell with the bass and voice, billow on the kick and shimmer on the snare | `liquid` |
 | `wobble` | One heavy pad, bent by the bass | `dubstep` |
-| `slices` | A record chopped up on each drum hit | `jungle` |
+| `slices` | A sliced record, whole when little is going on and further apart as more does | `jungle` |
 | `tunnel` | A tunnel of pads that kicks and snares light up as they fly towards you, glowing with the bass | `dnb` |
 | `pads` | The year's 52 pads, lit like a Launchpad | everything else |
 
