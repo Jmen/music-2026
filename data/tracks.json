@@ -73,6 +73,7 @@
     "seconds": 254,
     "audio": "audio/06-darknesss.mp3",
     "labels": [
+      "dnb",
       "sound design"
     ],
     "description": [
@@ -125,6 +126,7 @@
     "seconds": 276,
     "audio": "audio/11-earthquake.mp3",
     "labels": [
+      "dnb",
       "vocal"
     ],
     "description": [
@@ -143,6 +145,7 @@
     "seconds": 226,
     "audio": "audio/14-outside-this-world.mp3",
     "labels": [
+      "dnb",
       "sound design",
       "vocal"
     ],
@@ -211,7 +214,9 @@
     "postedAt": "2026-05-10T23:46:00Z",
     "seconds": 127,
     "audio": "audio/19-dont-think-too-much.mp3",
-    "labels": [],
+    "labels": [
+      "dnb"
+    ],
     "description": [
       "This was a bit of a rushed track, but... ☺️",
       "Started out practising a bit of question and answer structure, but ended up with a bit of speed producing against the deadline 🙈"
@@ -258,7 +263,9 @@
     "postedAt": "2026-08-30T20:23:00Z",
     "seconds": 72,
     "audio": "audio/35-restart.mp3",
-    "labels": [],
+    "labels": [
+      "dnb"
+    ],
     "description": [
       "I completely fell out of the routine of submitting, so this one I'm keeping it very simple to get back into the practise.",
       "This was meant to be my week 30 track 🙈"
@@ -289,6 +296,7 @@
     "seconds": 248,
     "audio": "audio/37-mode-function.mp3",
     "labels": [
+      "dnb",
       "music theory"
     ],
     "description": [
@@ -340,6 +348,7 @@
     "audio": "audio/40-diverse.mp3",
     "labels": [
       "challenge",
+      "dnb",
       "sound design"
     ],
     "description": [
@@ -355,6 +364,7 @@
     "seconds": 156,
     "audio": "audio/41-empty.mp3",
     "labels": [
+      "breakbeat",
       "vocal"
     ],
     "description": [
@@ -370,7 +380,8 @@
     "seconds": 292,
     "audio": "audio/42-no-change.mp3",
     "labels": [
-      "ableton"
+      "ableton",
+      "dnb"
     ],
     "description": [
       "I've been meaning to explore Output's Arcade for a while. This uses a few samples from there and also I'm continuing to practice using mostly the native Ableton Live devices, so that I can transfer tracks directly onto the Push standalone"
@@ -386,7 +397,7 @@
     "labels": [
       "ableton",
       "bass",
-      "dub",
+      "dnb",
       "electronic",
       "synth"
     ],
