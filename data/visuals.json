@@ -1,0 +1,7 @@
+[
+  { "label": "ambient", "visual": "fog" },
+  { "label": "liquid", "visual": "ribbons" },
+  { "label": "dubstep", "visual": "wobble" },
+  { "label": "jungle", "visual": "slices" },
+  { "label": "dnb", "visual": "tunnel" }
+]

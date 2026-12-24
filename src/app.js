@@ -3,6 +3,7 @@ import { clock, el, formatDate, icon, longClock } from './dom.js';
 import { renderGrid, setUpTips } from './grid.js';
 import { createPlayer, createScrubber, createVolumeControl } from './player.js';
 import { arrange, neighbour, sharedLabels } from './playlist.js';
+import { createStage } from './stage.js';
 import { renderTrackPage } from './track-page.js';
 import { createVideo } from './video.js';
 import { createVolume } from './volume.js';
@@ -14,6 +15,7 @@ const state = {
   tracks: [],
   live: [],
   waveforms: {},
+  visuals: [],
   order: 'oldest',
   label: null,
   editing: false,
@@ -21,6 +23,7 @@ const state = {
 let homeScroll = 0;
 let scrubbers = [];
 let video = null;
+let stage = null;
 let startVideo = false;
 
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
@@ -36,6 +39,7 @@ const player = createPlayer({
     if (player.playing) video?.stop();
     showPlayer();
     showPlaying();
+    stage?.update();
   },
   onTime: () => showTime(),
   onProblem: (track) => showProblem(`“${track.title}” could not be played. Check your connection and try again.`),
@@ -149,6 +153,7 @@ const showTime = () => {
   scrubbers.filter(({ slug }) => slug === track.slug).forEach(({ update }) => update(seconds));
   scrubbers.filter(({ slug }) => slug !== track.slug).forEach(({ update }) => update(0));
   $('#player .elapsed').textContent = clock(seconds);
+  stage?.update();
 };
 
 const showPlayer = () => {
@@ -186,12 +191,32 @@ const waveformDeck = (track) => el('div', { class: 'deck' },
   }, icon('play'), icon('pause')),
   addScrubber(track));
 
+const openStage = (track) => {
+  const opened = createStage(track, {
+    player,
+    rules: state.visuals,
+    onMovedOn: ({ slug }) => { window.location.hash = `#/${slug}`; },
+  });
+  // The visual is an extra: without it, the page still has everything needed to play the track.
+  opened.ready.catch((error) => {
+    console.error(error);
+    opened.node.remove();
+  });
+  return opened;
+};
+const closeStage = () => {
+  stage?.remove();
+  stage = null;
+};
+
 const showTrackPage = (item) => {
+  closeStage();
   video = item.live ? createVideo(item, { onStart: player.pause }) : null;
+  stage = item.live ? null : openStage(item);
   renderTrackPage($('#track-page'), {
     item,
     items: arrange(everything(), { order: 'oldest' }),
-    media: video?.node ?? waveformDeck(item),
+    media: video?.node ?? el('div', {}, stage.node, waveformDeck(item)),
     editing: state.editing,
     onLabel: (label) => {
       state.label = label;
@@ -202,6 +227,7 @@ const showTrackPage = (item) => {
       const replace = (list) => list.map((other) => (other.slug === saved.slug ? saved : other));
       state.tracks = replace(state.tracks);
       state.live = replace(state.live);
+      stage?.show(saved).catch(() => {}); // new labels can mean a new visual
       state.editing = Boolean(next);
       if (next) window.location.hash = `#/${next.slug}`;
     },
@@ -235,6 +261,7 @@ const showPage = () => {
     return;
   }
   $('#track-page').replaceChildren();
+  closeStage();
   video = null;
   if (state.label && !everything().some(({ labels }) => labels.includes(state.label))) state.label = null;
   showActivity();
@@ -274,8 +301,10 @@ const load = async (path) => {
 };
 
 try {
-  const [tracks, live, waveforms] = await Promise.all(['data/tracks.json', 'data/live.json', 'data/waveforms.json'].map(load));
-  Object.assign(state, { tracks, waveforms, live: live.map((set) => ({ ...set, live: true })) });
+  const [tracks, live, waveforms, visuals] = await Promise.all(
+    ['data/tracks.json', 'data/live.json', 'data/waveforms.json', 'data/visuals.json'].map(load),
+  );
+  Object.assign(state, { tracks, waveforms, visuals, live: live.map((set) => ({ ...set, live: true })) });
   setUp();
   showPage();
 } catch (error) {

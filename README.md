@@ -22,6 +22,23 @@ Edits are saved to `data/tracks.json`, which you can also edit by hand. The edit
 
 A label becomes a filter on the home page once two or more tracks share it.
 
+## Choose the visuals
+
+Each track page has a visual that follows the music. A track's labels decide which one, using the list in `data/visuals.json`:
+
+| Visual | What it looks like | Used for |
+| --- | --- | --- |
+| `fog` | A light moving behind mist | `ambient` |
+| `ribbons` | Silk ribbons that swell with the bass and voice, billow on the kick and shimmer on the snare | `liquid` |
+| `wobble` | One heavy pad, bent by the bass | `dubstep` |
+| `slices` | A record chopped up on each drum hit | `jungle` |
+| `tunnel` | A tunnel of pads that kicks and snares light up as they fly towards you, glowing with the bass | `dnb` |
+| `pads` | The year's 52 pads, lit like a Launchpad | everything else |
+
+The first line that matches a track wins, which is why `liquid` comes before `dnb`. If you rename a label, rename it there too.
+
+To change how a visual looks, edit its file in `src/visuals/`. Keep big areas from flashing more than three times a second, which can trigger seizures: let light fade slowly, and keep the brightest parts small.
+
 ## Add new tracks
 
 Upload the track to WeeklyBeats, then run:
