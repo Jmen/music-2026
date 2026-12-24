@@ -3,7 +3,8 @@
 import { readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { decode } from './audio.mjs';
 import { mergeSynced, toFile } from './catalogue.mjs';
-import { saveMovement } from './movement.mjs';
+import { SAMPLE_RATE, saveMovement } from './movement.mjs';
+import { saveNotes } from './notes.mjs';
 import { parseProfile, parseTrackPage } from './weeklybeats.mjs';
 
 const ARTIST = 'j_men';
@@ -61,7 +62,9 @@ const syncTrack = async (slug) => {
   const file = new URL(audio, root);
   if (await downloadIfChanged(audioUrl, file)) console.log(`  downloaded week ${track.week}: ${track.title}`);
   const { seconds, waveform } = await measure(file);
-  await saveMovement(file, new URL(`data/movement/${slug}.bin`, root));
+  const samples = await decode(file, SAMPLE_RATE);
+  await saveMovement(samples, new URL(`data/movement/${slug}.bin`, root));
+  await saveNotes(samples, SAMPLE_RATE, new URL(`data/notes/${slug}.bin`, root));
   return { track: { ...track, seconds, audio, labels, description }, waveform };
 };
 

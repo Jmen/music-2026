@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { FRAME_SIZE, FRAMES_PER_SECOND } from '../src/movement.js';
+import { NOTES, NOTES_PER_SECOND } from '../src/notes.js';
 
 const root = new URL('../', import.meta.url);
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, root), 'utf8'));
@@ -28,9 +29,10 @@ test('every media file is here, and small enough for GitHub to accept', async ()
   }
 });
 
-test('every track has the movement its visual follows, from beginning to end', async () => {
+test('every track has the movement and notes its visual follows, from beginning to end', async () => {
   for (const { slug, seconds } of tracks) {
-    const { size } = await stat(new URL(`data/movement/${slug}.bin`, root));
-    assert.ok(Math.abs(size / FRAME_SIZE / FRAMES_PER_SECOND - seconds) < 1, slug);
+    const [movement, notes] = await Promise.all(['movement', 'notes'].map((kind) => stat(new URL(`data/${kind}/${slug}.bin`, root))));
+    assert.ok(Math.abs(movement.size / FRAME_SIZE / FRAMES_PER_SECOND - seconds) < 1, slug);
+    assert.ok(Math.abs(notes.size / NOTES / NOTES_PER_SECOND - seconds) < 1, slug);
   }
 });
