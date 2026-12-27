@@ -73,12 +73,11 @@
     "seconds": 254,
     "audio": "audio/06-darknesss.mp3",
     "labels": [
+      "dancefloor",
       "dnb",
       "sound design"
     ],
     "description": [
-      "Sooo, I have to admit that this was meant to be submitted for last week, but I accidentally missed the deadline 🙈",
-      "I made some more mixing and arrangement changes this week, as I liked this idea enough to flesh out the track more fully",
       "The bass sound in the breakdown is something that I have been trying to make for ages, and finally figured out that what I needed was to use phase dispersion and a bit of wavetable warping"
     ]
   },
@@ -127,14 +126,14 @@
     "audio": "audio/11-earthquake.mp3",
     "labels": [
       "dnb",
+      "melodic",
       "vocal"
     ],
     "description": [
       "Still very much a work in progress, this one, but should complete it soon",
       "This is a total rework of a track which I made last year. (The original vocal is from a friend who offered the stems to work with)",
       "The chords were made using Ableton Live's Expressive Chord device, and going by feel, rather than planning anything out.",
-      "Also I realised I added an odd time signature section, but also it sounds good, so going with it",
-      "I'd appreciate any feedback anyone has on the mixing, even very small nit-picks are helpful!!"
+      "Also I realised I added an odd time signature section, but also it sounds good, so going with it"
     ]
   },
   {
@@ -145,6 +144,7 @@
     "seconds": 226,
     "audio": "audio/14-outside-this-world.mp3",
     "labels": [
+      "dancefloor",
       "dnb",
       "sound design",
       "vocal"
