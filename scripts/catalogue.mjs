@@ -21,12 +21,22 @@ export const applyEdit = (tracks, slug, { description, labels }) => {
     : track));
 };
 
+// Where a track from WeeklyBeats lives here. One you have renamed has its name there saved as `weeklybeats`.
+export const homeOf = (existing, { slug, week }) => {
+  const saved = existing.find((track) => [track.slug, track.weeklybeats].includes(slug));
+  return { slug: saved?.slug ?? slug, audio: saved?.audio ?? `audio/${String(week).padStart(2, '0')}-${slug}.mp3` };
+};
+
+// Going by what was last seen on WeeklyBeats, and not by the file here, leaves your own export alone if you swap it in.
+export const needsDownload = ({ hasFile, seen, there }) => !hasFile || seen !== there;
+
 // WeeklyBeats supplies new tracks and audio details; the words on existing tracks stay as you left them.
 export const mergeSynced = (existing, synced) => {
   const bySlug = new Map(existing.map((track) => [track.slug, track]));
   for (const track of synced) {
-    const { title, labels, description } = bySlug.get(track.slug) ?? track;
-    bySlug.set(track.slug, { ...track, title, labels, description });
+    const saved = bySlug.get(track.slug) ?? track;
+    const { title, labels, description } = saved;
+    bySlug.set(track.slug, { ...saved, ...track, title, labels, description });
   }
   return [...bySlug.values()].sort((a, b) => a.week - b.week);
 };

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyEdit, mergeSynced } from '../scripts/catalogue.mjs';
+import { applyEdit, homeOf, mergeSynced, needsDownload } from '../scripts/catalogue.mjs';
 
 const track = (overrides) => ({
   slug: 'go-fast', title: 'Go Fast', week: 51, seconds: 149, audio: 'audio/51-go-fast.mp3',
@@ -43,4 +43,28 @@ test('syncing adds new tracks in week order', () => {
 
 test('syncing never drops a track that has gone from WeeklyBeats', () => {
   assert.equal(mergeSynced([track()], []).length, 1);
+});
+
+test('audio is only downloaded when WeeklyBeats has a file not seen before, so your own export stays', () => {
+  assert.equal(needsDownload({ hasFile: true, seen: 'first', there: 'first' }), false);
+  assert.equal(needsDownload({ hasFile: true, seen: 'first', there: 'second' }), true);
+  assert.equal(needsDownload({ hasFile: false, seen: 'first', there: 'first' }), true);
+  assert.equal(needsDownload({ hasFile: false, seen: undefined, there: 'first' }), true);
+});
+
+test('a new track is kept under its WeeklyBeats name and week', () => {
+  assert.deepEqual(homeOf([track()], { slug: 'good-time', week: 1 }), { slug: 'good-time', audio: 'audio/01-good-time.mp3' });
+});
+
+test('a track you have renamed is found by its old name or its new one', () => {
+  const renamed = track({ slug: 'slow-down', title: 'Slow Down', audio: 'audio/51-slow-down.mp3', weeklybeats: 'go-fast' });
+  ['go-fast', 'slow-down'].forEach((slug) => {
+    assert.deepEqual(homeOf([track({ slug: 'jump' }), renamed], { slug, week: 51 }), { slug: 'slow-down', audio: 'audio/51-slow-down.mp3' });
+  });
+});
+
+test('syncing a renamed track keeps its new name, and what it is called on WeeklyBeats', () => {
+  const renamed = track({ slug: 'slow-down', title: 'Slow Down', audio: 'audio/51-slow-down.mp3', weeklybeats: 'go-fast' });
+  const synced = track({ ...homeOf([renamed], { slug: 'go-fast', week: 51 }), seconds: 200 });
+  assert.deepEqual(mergeSynced([renamed], [synced]), [{ ...renamed, seconds: 200 }]);
 });

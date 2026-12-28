@@ -61,6 +61,12 @@ npm run sync
 
 This downloads new audio, measures its length, waveform, movement (its drums, loudness and notes, for the visuals) and sound (its spectrum, stereo width and loudness, for the graphs), and adds it to `data/tracks.json`. Your existing titles, descriptions and labels are never overwritten. If you replace the audio for a track on WeeklyBeats, `sync` picks up the new file.
 
+## Use your own export
+
+To use a different version of a track from the one on WeeklyBeats, put it in `audio/` in place of the old file, then run `npm run sync` to measure it again. It stays until you next replace that track on WeeklyBeats.
+
+To rename a track, change its `title` in `data/tracks.json`. To change its address too, change its `slug`, and add `"weeklybeats"` with the old one, so that `sync` still knows which track it is. If you rename the file, change `audio` to match.
+
 ## Add a live set
 
 Live sets are listed in `data/live.json`. Copy an entry and change its details. Each one needs either:
