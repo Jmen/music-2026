@@ -1,9 +1,10 @@
 // Turns the saved sound of a track into something the graphs can follow: how loud each narrow band of pitches is, and how
 // far four broad ones spread to the sides.
 
-export const PITCHES = 64; // narrow bands, the same musical distance apart
-export const LOWEST = 30; // Hz
-export const HIGHEST = 16000;
+// Narrow bands, the same musical distance apart. Starting at 10 Hz gives 10 to 100, 100 to 1k and 1k to 10k equal room.
+export const PITCHES = 80;
+export const LOWEST = 10; // Hz
+export const HIGHEST = 20000;
 export const RANGE = 48; // decibels from the bottom of the graph to the top
 export const WIDTHS = [
   { name: 'Bass', from: 30, to: 120 },

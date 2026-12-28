@@ -12,7 +12,7 @@ const loudestPitch = ({ pitches }) => pitchAt((pitches.indexOf(Math.max(...pitch
 const [BASS, , MIDS, HIGHS] = [0, 1, 2, 3];
 
 test('a single tone shows up at its own pitch, from sub bass to hi-hats', () => {
-  [45, 100, 440, 700, 3000, 12000].forEach((pitch) => {
+  [30, 45, 100, 440, 700, 3000, 12000, 18000].forEach((pitch) => {
     const { bytes, average } = measure(tone(pitch));
     [readSound(bytes).at(1.5), average].forEach((heard) => {
       const semitones = 12 * Math.abs(Math.log2(loudestPitch(heard) / pitch));
@@ -61,6 +61,13 @@ test('silence is empty, and any moment can be asked for', () => {
     assert.equal(pitches.length + widths.length, LOOK_SIZE);
     assert.ok([...pitches, ...widths].every((value) => value >= 0 && value <= 1));
   }));
+});
+
+test('each ten times higher takes the same room on the graph, with a shorter part at the end up to 20k', () => {
+  const [first, second, third, last] = [[10, 100], [100, 1000], [1000, 10000], [10000, 20000]].map(([from, to]) => placeOf(to) - placeOf(from));
+  assert.ok(Math.abs(first - second) < 1e-9 && Math.abs(second - third) < 1e-9);
+  assert.ok(last > 0 && last < third / 2);
+  assert.deepEqual([placeOf(10), Math.round(placeOf(20000) * 1e9) / 1e9], [0, 1]);
 });
 
 test('places on the graph and pitches match each other', () => {

@@ -5,9 +5,13 @@ import { el } from './dom.js';
 import { createHeat } from './heat.js';
 import { findUsual, inLufs, PITCHES, placeOf, readSound, WIDTHS } from './sound.js';
 
-const PITCH_LINES = [[50, '50'], [100, '100'], [200, '200'], [500, '500'], [1000, '1k'], [2000, '2k'], [5000, '5k'], [10000, '10k Hz']];
+// The main markers come first, because a small graph only has room for some of them.
+const PITCH_NAMES = [[100, '100'], [1000, '1k'], [10000, '10k'], [20000, '20k'], [20, '20'], [50, '50'], [200, '200'], [500, '500'], [2000, '2k'], [5000, '5k']];
+const MAIN_LINES = [100, 1000, 10000];
+const FINE_LINES = [10, 100, 1000, 10000].flatMap((start) => [2, 3, 4, 5, 6, 7, 8, 9].map((times) => start * times)).filter((pitch) => pitch < 20000);
 // The most useful come first, because a small spectrogram only has room for some of them.
 const SPECTROGRAM_LINES = [[100, '100 Hz'], [1000, '1k'], [10000, '10k'], [5000, '5k'], [500, '500'], [50, '50'], [200, '200'], [2000, '2k']];
+const SPECTROGRAM_BOTTOM = Math.floor(placeOf(20) * PITCHES); // music has next to nothing below 20 Hz, so it starts there
 const MARGIN = 50; // pixels beside a spectrogram, for its markers
 const SMALL = 12; // pixels, for the words on a graph
 const [FAINT, BRIGHT] = [0.22, 0.88]; // the levels a spectrogram goes from dark to light between
@@ -41,13 +45,14 @@ const createCanvas = (label, draw) => {
 // The whole track as a picture, time across and pitch up, once for a given width.
 const paint = (sound, across, heat) => {
   const picture = document.createElement('canvas');
-  Object.assign(picture, { width: across, height: PITCHES });
+  const down = PITCHES - SPECTROGRAM_BOTTOM;
+  Object.assign(picture, { width: across, height: down });
   const context = picture.getContext('2d');
-  const image = context.createImageData(across, PITCHES);
+  const image = context.createImageData(across, down);
   for (let x = 0; x < across; x += 1) {
     const from = Math.floor((x / across) * sound.looks);
     const to = Math.max(from + 1, Math.floor(((x + 1) / across) * sound.looks));
-    for (let pitch = 0; pitch < PITCHES; pitch += 1) {
+    for (let pitch = SPECTROGRAM_BOTTOM; pitch < PITCHES; pitch += 1) {
       let sum = 0;
       for (let look = from; look < to; look += 1) sum += sound.levelAt(look, pitch);
       const level = (sum / (to - from) - FAINT) / (BRIGHT - FAINT);
@@ -98,8 +103,8 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
     context.textBaseline = 'middle';
     const taken = [];
     SPECTROGRAM_LINES.forEach(([pitch, name]) => {
-      const y = height * (1 - placeOf(pitch));
-      if (taken.some((other) => Math.abs(other - y) < SMALL * 1.6)) return;
+      const y = height * (1 - (placeOf(pitch) * PITCHES - SPECTROGRAM_BOTTOM) / (PITCHES - SPECTROGRAM_BOTTOM));
+      if (taken.some((other) => Math.abs(other - y) < SMALL * 1.1)) return;
       taken.push(y);
       context.fillStyle = colours.soft;
       context.fillRect(room + 3, y - 0.5, 5, 1);
@@ -130,14 +135,22 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
       context.globalAlpha = 1;
     };
 
+    const mark = (pitch, opacity) => {
+      Object.assign(context, { fillStyle: colours.soft, globalAlpha: opacity });
+      context.fillRect(Math.round(placeOf(pitch) * width), 0, 1, floor);
+      context.globalAlpha = 1;
+    };
+    FINE_LINES.forEach((pitch) => mark(pitch, 0.13));
+    MAIN_LINES.forEach((pitch) => mark(pitch, 0.45));
     context.textBaseline = 'alphabetic';
-    PITCH_LINES.forEach(([pitch, name]) => {
-      const at = placeOf(pitch) * width;
-      context.fillStyle = colours.line;
-      context.fillRect(at, 0, 1, floor);
+    context.fillStyle = colours.soft;
+    const taken = [];
+    PITCH_NAMES.forEach(([pitch, name]) => {
       const words = context.measureText(name).width;
-      context.fillStyle = colours.soft;
-      if (width > 340 || ['100', '1k', '10k Hz'].includes(name)) context.fillText(name, Math.min(width - words, at - words / 2), height - 2);
+      const from = Math.min(width - words, placeOf(pitch) * width - words / 2);
+      if (taken.some(([start, end]) => from < end + 8 && from + words > start - 8)) return;
+      taken.push([from, from + words]);
+      context.fillText(name, from, height - 2);
     });
     const live = now();
     if (live) {
