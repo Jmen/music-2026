@@ -6,6 +6,7 @@ import { leavesPageBehind, needsBar } from './follow.js';
 import { renderGrid, setUpTips } from './grid.js';
 import { createPlayer, createScrubber, createVolumeControls } from './player.js';
 import { arrange, neighbour, sharedLabels } from './playlist.js';
+import { createScreen } from './screen.js';
 import { createStage } from './stage.js';
 import { renderTrackPage } from './track-page.js';
 import { createVideo } from './video.js';
@@ -30,6 +31,7 @@ let stage = null;
 let startVideo = false;
 let lastPlayed;
 let deck = null; // the player on an open track page
+let preview = null; // the small visual in the bar
 let focusOn = null;
 
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
@@ -48,6 +50,7 @@ const player = createPlayer({
     showPlayer();
     showPlaying();
     stage?.update();
+    preview?.refresh();
   },
   onTime: () => showTime(),
   onProblem: (track) => showProblem(`“${track.title}” could not be played. Check your connection and try again.`),
@@ -198,6 +201,35 @@ const showTime = () => {
   stage?.update();
 };
 
+// A link to a track's page. When that page is already open and only scrolled away, it goes back to the top.
+const pageLink = (track, attributes, ...children) => el('a', {
+  ...attributes,
+  href: `#/${track.slug}`,
+  onclick: (event) => {
+    const isForAnotherTab = event.metaKey || event.ctrlKey || event.shiftKey;
+    if (isForAnotherTab || openSlug() !== track.slug) return;
+    event.preventDefault();
+    window.scrollTo(0, 0);
+  },
+}, ...children);
+
+const visualFor = () => ({
+  player,
+  rules: state.visuals,
+  only: canEdit && new URLSearchParams(window.location.search).get('try'),
+});
+
+// The visual from the track's page, small, as a hint of what is there.
+const previewLink = (track) => {
+  preview ??= createScreen(visualFor());
+  const link = pageLink(track, { class: 'preview', 'aria-label': `Open the page and visual for ${track.title}` }, preview.canvas);
+  preview.show(track).catch((error) => {
+    console.error(error);
+    link.remove();
+  });
+  return link;
+};
+
 const showPlayer = () => {
   const { track, playing } = player;
   const bar = $('#player');
@@ -211,7 +243,8 @@ const showPlayer = () => {
     bar.dataset.track = track.slug;
     bar.replaceChildren(...[
       controls(track),
-      el('div', { class: 'now' }, el('a', { href: `#/${track.slug}` }, track.title), el('span', {}, `Week ${track.week}`)),
+      previewLink(track),
+      el('div', { class: 'now' }, pageLink(track, {}, track.title), el('span', {}, `Week ${track.week}`)),
       ...timeline(track),
       volumeControl(),
     ].filter(Boolean));
@@ -263,9 +296,7 @@ const closeDeck = () => {
 
 const openStage = (track) => {
   const opened = createStage(track, {
-    player,
-    rules: state.visuals,
-    only: canEdit && new URLSearchParams(window.location.search).get('try'),
+    ...visualFor(),
     onMovedOn: ({ slug }) => goTo(slug),
   });
   // The visual is an extra: without it, the page still has everything needed to play the track.
@@ -301,7 +332,9 @@ const showTrackPage = (item) => {
       const replace = (list) => list.map((other) => (other.slug === saved.slug ? saved : other));
       state.tracks = replace(state.tracks);
       state.live = replace(state.live);
-      stage?.show(saved).catch(() => {}); // new labels can mean a new visual
+      // New labels can mean a new visual.
+      stage?.show(saved).catch(() => {});
+      if (saved.slug === player.track?.slug) preview?.show(saved).catch(() => {});
       state.editing = Boolean(next);
       if (next) window.location.hash = `#/${next.slug}`;
     },

@@ -134,10 +134,13 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 #track-list { list-style: none; padding: 0; }
 #track-list li {
   display: grid; grid-template-columns: 44px 32px minmax(0, 1.2fr) minmax(0, 1.4fr) 60px 44px; align-items: center; gap: 0 16px;
-  padding: 8px 0; border-top: 1px solid var(--line);
+  padding: 8px 0; border-top: 1px solid var(--line); position: relative;
 }
+#track-list li:has(.title:hover) { background: var(--panel); }
+#track-list .play-toggle { position: relative; z-index: 1; } /* above the link, so that it still plays */
 #track-list .week { font: 500 16px/1 var(--display); color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
 #track-list .title { font-size: 17px; font-weight: 600; text-decoration-color: transparent; padding: 8px 0; }
+#track-list .title::after { content: ""; position: absolute; inset: 0; } /* the whole row opens the page */
 #track-list .title:hover { text-decoration-color: currentColor; }
 #track-list .current .title { color: var(--hot); }
 #track-list .live { color: var(--hot); font-size: 14px; }
@@ -157,7 +160,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
   position: fixed; inset: auto 0 0; z-index: 4; background: var(--panel); border-top: 1px solid var(--line);
   padding: 18px max(20px, calc((100vw - 1080px) / 2)) calc(18px + env(safe-area-inset-bottom));
   display: grid; align-items: center; gap: 8px 16px;
-  grid-template: "controls now now volume volume" "controls elapsed wave wave total" / auto auto 1fr auto auto;
+  grid-template: "controls preview . now volume volume" "controls preview elapsed wave wave total" / auto auto auto 1fr auto auto;
 }
 .controls { grid-area: controls; display: flex; align-items: center; gap: 6px; margin-right: 16px; }
 .controls > button:not(.pad) { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 5px; }
@@ -167,6 +170,9 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 #player .pad, .deck .pad { background: var(--hot); color: var(--on-hot); }
 #player .pad, .deck .pad { width: 96px; height: 96px; border-radius: 8px; }
 #player .pad .icon, .deck .pad .icon { width: 44px; height: 44px; }
+.preview { grid-area: preview; width: clamp(110px, 16vw, 176px); height: 96px; border-radius: 8px; border: 1px solid var(--line); overflow: hidden; }
+.preview canvas { display: block; width: 100%; height: 100%; }
+.preview:hover { border-color: var(--hot); }
 .now { grid-area: now; min-width: 0; display: flex; align-items: baseline; gap: 14px; line-height: 1.3; }
 .now a { font: 600 28px/1.3 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration-color: transparent; }
 .now span { flex: none; font-size: 16px; color: var(--soft); }
@@ -256,6 +262,17 @@ body.stage-filled { overflow: hidden; }
 .site-foot > div { flex: 1; min-width: min(100%, 420px); } /* the words wrap before the logos do, except on phones */
 .made-with { margin-bottom: 6px; text-wrap: balance; }
 
+@media (max-width: 1100px) {
+  .now { display: grid; gap: 0; }
+  .now a { font-size: 24px; }
+  .now span { font-size: 14px; }
+}
+@media (max-width: 900px) {
+  #player { grid-template-areas: "controls preview now now volume volume" "controls preview elapsed wave wave total"; }
+  .controls { margin-right: 0; }
+  .volume input { width: 80px; }
+  .now a { font-size: 22px; }
+}
 @media (max-width: 700px) {
   .intro { padding: 36px 0 28px; }
   .activity { padding: 16px 14px; }
@@ -267,14 +284,13 @@ body.stage-filled { overflow: hidden; }
   #track-list .row-labels { grid-column: 3; grid-row: 2; margin-top: -6px; padding-bottom: 4px; }
   #track-list .pad, #track-list .week { grid-row: 1 / span 2; }
   #track-list time { display: none; }
-  #player { grid-template: "now now controls controls" "elapsed wave wave total" / auto 1fr auto auto; gap: 10px 12px; padding-top: 14px; }
-  .controls { gap: 0; margin-right: 0; }
+  #player { grid-template: "now now now controls controls" "preview elapsed wave wave total" / auto auto 1fr auto auto; gap: 10px 12px; padding-top: 14px; }
+  .preview { width: 84px; height: 56px; border-radius: 5px; }
+  .controls { gap: 0; }
   .controls > button:not(.pad) { width: 44px; }
   #player .pad, .deck .pad { width: 68px; height: 68px; }
   #player .pad .icon, .deck .pad .icon { width: 34px; height: 34px; }
-  .now { display: grid; gap: 0; }
-  .now a { font-size: 22px; }
-  .now span, .elapsed, .total { font-size: 14px; }
+  .elapsed, .total { font-size: 14px; }
   .elapsed { width: 34px; }
   #player .scrubber { height: 56px; }
   .volume { display: none; }
@@ -284,11 +300,16 @@ body.stage-filled { overflow: hidden; }
   .deck .controls { justify-self: center; gap: 16px; }
   body.has-player { padding-bottom: 210px; }
 }
+@media (max-width: 370px) {
+  #player { column-gap: 8px; }
+  .preview { width: 52px; }
+}
 /* Phones on their side: leave room for the page */
 @media (max-height: 480px) {
   .stage:not(.filled) { aspect-ratio: auto; height: 60vh; }
   #player { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); gap: 0 14px; }
   #player .pad { width: 60px; height: 60px; }
+  .preview { width: 106px; height: 60px; }
   #player .pad .icon { width: 30px; height: 30px; }
   .now a { font-size: 18px; }
   #player .scrubber { height: 32px; }
