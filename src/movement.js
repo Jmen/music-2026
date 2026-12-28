@@ -133,6 +133,7 @@ export const readMovement = (bytes) => {
 // For people who have asked their device for less motion: the mood of the track, drifting slowly, without the hits.
 export const calm = (song) => ({
   isCalm: true,
+  original: song,
   notes: song.notes,
   seconds: song.seconds,
   hits: () => [],
