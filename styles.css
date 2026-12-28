@@ -252,6 +252,7 @@ body.stage-filled { overflow: hidden; }
 
 #problem { position: sticky; bottom: 190px; margin-top: 24px; padding: 12px 16px; background: var(--ink); color: var(--page); border-radius: 5px; }
 .site-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; margin-top: 64px; font-size: 14px; color: var(--soft); }
+.gear { margin-bottom: 6px; text-wrap: balance; }
 
 @media (max-width: 700px) {
   .intro { padding: 36px 0 28px; }
