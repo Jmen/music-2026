@@ -16,7 +16,7 @@ export const watchUrl = ({ youtube, startsAt }) => withSettings(
   { v: youtube, t: startsAt && `${startsAt}s` },
 );
 
-// Shows a still picture until someone presses play, so that YouTube's player only loads when it is wanted.
+// Shows a still picture, if there is one, until someone presses play. Nothing comes from YouTube before then.
 export const createVideo = (set, { onStart }) => {
   const node = el('div', { class: 'video' });
 
@@ -35,7 +35,7 @@ export const createVideo = (set, { onStart }) => {
     node.replaceChildren(set.video ? ownVideo() : youtubeVideo());
   };
   const showStill = () => node.replaceChildren(el('button', { type: 'button', 'aria-label': `Watch ${set.title}`, onclick: start },
-    el('img', { src: set.still ?? `https://i.ytimg.com/vi/${set.youtube}/maxresdefault.jpg`, alt: '' }),
+    set.still ? el('img', { src: set.still, alt: '' }) : el('span', { class: 'from' }, 'Plays from YouTube'),
     el('span', { class: 'pad play-toggle' }, icon('play'))));
 
   // A page cannot tell when YouTube's own play button is pressed, so stopping goes back to the still.

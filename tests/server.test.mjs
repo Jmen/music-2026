@@ -1,6 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createSiteServer } from '../scripts/server.mjs';
@@ -80,4 +81,27 @@ test('explains why a bad edit was refused, and leaves the data alone', async () 
 test('refuses edits sent by another website', async () => {
   const response = await save('go-fast', { description: 'x', labels: [] }, { origin: 'https://example.com' });
   assert.equal(response.status, 403);
+});
+
+// A website can give its own name this computer's address, and its pages then count as coming from this site.
+const askAs = (host, { path = '/', method = 'GET', body } = {}) => new Promise((done, fail) => {
+  const { port } = server.address();
+  const headers = { host: `${host}:${port}`, ...(body && { origin: `http://${host}:${port}` }) };
+  request({ host: '127.0.0.1', port, path, method, headers }, (response) => {
+    response.resume();
+    done(response.statusCode);
+  }).on('error', fail).end(body);
+});
+
+test('answers only to its own name, so that another website cannot pose as this one', async () => {
+  const original = await saved();
+  const edit = { path: '/api/tracks/go-fast', method: 'PUT', body: JSON.stringify({ description: 'x', labels: [] }) };
+  assert.equal(await askAs('evil.example'), 403);
+  assert.equal(await askAs('localhost.evil.example'), 403);
+  assert.equal(await askAs('evil.example', edit), 403);
+  assert.deepEqual(await saved(), original);
+
+  assert.equal(await askAs('localhost'), 200);
+  assert.equal(await askAs('127.0.0.1'), 200);
+  assert.equal(await askAs('localhost', edit), 200);
 });

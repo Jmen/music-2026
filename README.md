@@ -60,7 +60,9 @@ This downloads new audio, measures its length, waveform and movement (its drums,
 Live sets are listed in `data/live.json`. Copy an entry and change its details. Each one needs either:
 
 - `youtube`: the video's ID, with `startsAt` and `endsAt` in seconds if your set is part of a longer video
-- `video`: a file in `video/`, with a `still` picture to show before it plays
+- `video`: a file in `video/`
+
+Add a `still`, a picture in `video/` that is yours to use, to show before it plays. Without one, a plain panel is shown.
 
 GitHub refuses files over 100 MB, so make a smaller copy of a phone video first. Keep the original in `originals/`, which is never uploaded:
 

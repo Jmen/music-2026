@@ -33,8 +33,11 @@ const livePad = (set, week, onWatch) => el('button', {
 // One pad per week, 13 to a row, so each row is a quarter of the year. A week with both a track and a
 // live set plays the track, unless the filter leaves only the live set.
 export const renderGrid = (container, { tracks, live, isShown, now, onPlay, onWatch }) => {
-  const quarters = ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'].map((quarter, index) => (
-    el('span', { class: 'quarter', style: `grid-row:${index + 1}` }, quarter)));
+  const quarters = ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'].map((quarter, index) => {
+    const label = el('span', { class: 'quarter' }, quarter);
+    label.style.gridRow = index + 1;
+    return label;
+  });
   const pads = buildYear(tracks, live).map((entry) => {
     const items = [entry.track, ...entry.live].filter(Boolean);
     if (!items.length) {

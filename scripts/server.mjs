@@ -14,7 +14,11 @@ const TYPES = {
   '.mp4': 'video/mp4',
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
 };
+
+// Any website can point its own name at this computer. Answering only to these stops it reading or changing anything here.
+const OWN_NAMES = /^(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
 const sendJson = (response, status, body) => {
   response.writeHead(status, { 'content-type': TYPES['.json'] });
@@ -93,6 +97,7 @@ export const createSiteServer = (root) => {
   };
 
   const handle = async (request, response) => {
+    if (!OWN_NAMES.test(request.headers.host)) return sendJson(response, 403, { error: 'This site only answers to localhost' });
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const slug = pathname.match(/^\/api\/tracks\/([a-z0-9-]+)$/)?.[1];
     return slug && request.method === 'PUT'

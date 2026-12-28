@@ -36,3 +36,28 @@ test('every track has the movement and notes its visual follows, from beginning 
     assert.ok(Math.abs(notes.size / NOTES / NOTES_PER_SECOND - seconds) < 1, slug);
   }
 });
+
+const page = await readFile(new URL('index.html', root), 'utf8');
+const styles = await readFile(new URL('styles.css', root), 'utf8');
+
+test('the page brings its own fonts, styles and code, so that visiting it tells no other website', async () => {
+  const loadedByPage = [...page.matchAll(/<(?:link|script|img)\b[^>]*?(?:href|src)="([^"]+)"/g)].map(([, address]) => address);
+  const loadedByStyles = [...styles.matchAll(/url\("?([^")]+)"?\)/g)].map(([, address]) => address);
+  assert.ok(loadedByPage.length && loadedByStyles.length);
+  const files = [...loadedByPage, ...loadedByStyles].filter((address) => !address.startsWith('data:'));
+  for (const file of files) {
+    assert.doesNotMatch(file, /^(https?:)?\/\//);
+    assert.ok((await stat(new URL(file, root))).size > 0, file);
+  }
+});
+
+test('the page tells browsers to run only its own code, and to load nothing else but a YouTube video', () => {
+  const [, policy] = page.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/) ?? [];
+  assert.ok(policy, 'there is no policy');
+  const rules = Object.fromEntries(policy.split(';').map((rule) => rule.trim().split(/\s+/)).map(([name, ...sources]) => [name, sources]));
+  assert.deepEqual(rules['default-src'], ["'none'"]);
+  assert.deepEqual(rules['script-src'], ["'self'"]);
+  assert.deepEqual(rules['frame-src'], ['https://www.youtube-nocookie.com']);
+  const { 'frame-src': _, ...others } = rules;
+  assert.deepEqual([...new Set(Object.values(others).flat())].sort(), ["'none'", "'self'", 'data:']);
+});
