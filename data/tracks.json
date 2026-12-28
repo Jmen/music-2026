@@ -64,12 +64,13 @@
     ]
   },
   {
-    "slug": "darknesss",
-    "title": "Darknesss",
+    "slug": "darkness",
+    "weeklybeats": "darknesss",
+    "title": "Darkness",
     "week": 6,
     "postedAt": "2026-02-08T22:07:00Z",
     "seconds": 254,
-    "audio": "audio/06-darknesss.mp3",
+    "audio": "audio/06-darkness.mp3",
     "labels": [
       "dancefloor",
       "dnb",
@@ -471,12 +472,13 @@
     ]
   },
   {
-    "slug": "scissorhands",
-    "title": "Scissorhands",
+    "slug": "frozen-liquid",
+    "weeklybeats": "scissorhands",
+    "title": "Frozen Liquid",
     "week": 50,
     "postedAt": "2026-12-13T22:06:00Z",
-    "seconds": 113,
-    "audio": "audio/50-scissorhands.mp3",
+    "seconds": 226,
+    "audio": "audio/50-frozen-liquid.mp3",
     "labels": [
       "bass",
       "dnb",
