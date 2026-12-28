@@ -1,12 +1,13 @@
 import { activeWeeks, lengthLevel, longestStreak, WEEKS } from './activity.js';
-import { createAutoPlay } from './autoplay.js';
 import { clock, el, formatDate, icon, longClock } from './dom.js';
 import { canEdit } from './editor.js';
 import { leavesPageBehind, needsBar } from './follow.js';
+import { createGraphs } from './graphs.js';
 import { renderGrid, setUpTips } from './grid.js';
 import { createPlayer, createScrubber, createVolumeControls } from './player.js';
 import { arrange, neighbour, sharedLabels } from './playlist.js';
 import { createScreen } from './screen.js';
+import { createSetting } from './setting.js';
 import { createStage } from './stage.js';
 import { renderTrackPage } from './track-page.js';
 import { createVideo } from './video.js';
@@ -19,6 +20,7 @@ const state = {
   tracks: [],
   live: [],
   waveforms: {},
+  sounds: {},
   visuals: [],
   order: 'oldest',
   label: null,
@@ -31,6 +33,7 @@ let stage = null;
 let startVideo = false;
 let lastPlayed;
 let deck = null; // the player on an open track page
+let graphs = null; // of the sound of the track on an open page
 let preview = null; // the small visual in the bar
 let focusOn = null;
 
@@ -51,6 +54,7 @@ const player = createPlayer({
     showPlaying();
     stage?.update();
     preview?.refresh();
+    graphs?.refresh();
   },
   onTime: () => showTime(),
   onProblem: (track) => showProblem(`“${track.title}” could not be played. Check your connection and try again.`),
@@ -61,7 +65,8 @@ const settings = {
   setItem: (key, value) => window.localStorage.setItem(key, value),
 };
 const volumeControl = createVolumeControls(createVolume(settings), player.setVolume);
-const autoPlay = createAutoPlay(settings);
+const autoPlay = createSetting(settings, 'auto-play');
+const showsGraphs = createSetting(settings, 'graphs');
 
 const showProblem = (message) => {
   $('#problem').textContent = message ?? '';
@@ -199,6 +204,7 @@ const showTime = () => {
   scrubbers.filter(({ slug }) => slug === track.slug).forEach(({ update }) => update(seconds));
   scrubbers.filter(({ slug }) => slug !== track.slug).forEach(({ update }) => update(0));
   stage?.update();
+  graphs?.refresh();
 };
 
 // A link to a track's page. When that page is already open and only scrolled away, it goes back to the top.
@@ -311,17 +317,58 @@ const closeStage = () => {
   stage = null;
 };
 
+const openGraphs = (track) => {
+  const opened = createGraphs(track, { tracks: state.tracks, sounds: state.sounds, player });
+  // Like the visual, these are an extra.
+  opened.ready.catch((error) => {
+    console.error(error);
+    opened.node.remove();
+  });
+  return opened;
+};
+const closeGraphs = () => {
+  graphs?.remove();
+  graphs?.node.remove();
+  graphs = null;
+};
+
+// The place for the graphs on a track page, with two buttons that hide or show them. On a wide screen the graphs are a
+// panel, and the button is in the line at the top of the page. Otherwise it is where the graphs are.
+const createSide = (track) => {
+  const buttons = [0, 1].map(() => el('button', { type: 'button', class: 'graphs-toggle', onclick: () => {
+    showsGraphs.set(!showsGraphs.on);
+    show();
+  } }, icon('graphs'), el('span')));
+  const node = el('div', { class: 'side' }, buttons[0]);
+  const show = () => {
+    closeGraphs();
+    if (showsGraphs.on) {
+      graphs = openGraphs(track);
+      node.append(graphs.node);
+    }
+    buttons.forEach((button) => {
+      button.setAttribute('aria-expanded', showsGraphs.on);
+      button.lastChild.textContent = showsGraphs.on ? 'Hide graphs' : 'Show graphs';
+    });
+  };
+  show();
+  return { node, button: buttons[1] };
+};
+
 const showTrackPage = (item) => {
   closeStage();
   closeDeck();
+  closeGraphs();
   video = item.live ? createVideo(item, { onStart: player.pause }) : null;
   stage = item.live ? null : openStage(item);
   deck = item.live ? null : openDeck(item);
+  const side = !item.live && state.sounds[item.slug] ? createSide(item) : null;
   renderTrackPage($('#track-page'), {
     item,
     items: arrange(everything(), { order: 'oldest' }),
     media: video?.node ?? el('div', {}, stage.node, deck.node),
-    setting: item.live ? null : autoPlaySwitch(),
+    settings: item.live ? [] : [side?.button, autoPlaySwitch()],
+    side: side?.node,
     editing: state.editing,
     onLabel: (label) => {
       state.label = label;
@@ -374,6 +421,7 @@ const showPage = () => {
   $('#track-page').replaceChildren();
   closeStage();
   closeDeck();
+  closeGraphs();
   showPlayer();
   video = null;
   if (state.label && !everything().some(({ labels }) => labels.includes(state.label))) state.label = null;
@@ -399,7 +447,7 @@ const setUp = () => {
     ($('#home').hidden ? $('#track-page h1') : $('#tracks')).focus();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key !== ' ' || !player.track || event.target.closest('button, a, input, textarea')) return;
+    if (event.key !== ' ' || !player.track || event.target.closest('button, a, input, select, textarea')) return;
     event.preventDefault();
     player.toggle();
   });
@@ -414,10 +462,10 @@ const load = async (path) => {
 };
 
 try {
-  const [tracks, live, waveforms, visuals] = await Promise.all(
-    ['data/tracks.json', 'data/live.json', 'data/waveforms.json', 'data/visuals.json'].map(load),
+  const [tracks, live, waveforms, visuals, sounds] = await Promise.all(
+    ['data/tracks.json', 'data/live.json', 'data/waveforms.json', 'data/visuals.json', 'data/sounds.json'].map(load),
   );
-  Object.assign(state, { tracks, waveforms, visuals, live: live.map((set) => ({ ...set, live: true })) });
+  Object.assign(state, { tracks, waveforms, visuals, sounds, live: live.map((set) => ({ ...set, live: true })) });
   setUp();
   showPage();
 } catch (error) {

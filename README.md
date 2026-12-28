@@ -45,6 +45,12 @@ To try a visual on any track while the site runs on your own machine, add its na
 
 To change how a visual looks, edit its file in `src/visuals/`. Keep big areas from flashing more than three times a second, which can trigger seizures: let light fade slowly, and keep the brightest parts small.
 
+## Compare tracks
+
+Each track page has graphs of its sound: a spectrogram, its spectrum, and its stereo width. The yellow lines are the average of the fullest 30% of the track. **Compare with** puts them beside the rest of the year, or beside any other track.
+
+Every track is measured against its own level, so quiet and loud mixes compare fairly on tone and width.
+
 ## Add new tracks
 
 Upload the track to WeeklyBeats, then run:
@@ -53,7 +59,7 @@ Upload the track to WeeklyBeats, then run:
 npm run sync
 ```
 
-This downloads new audio, measures its length, waveform and movement (its drums, loudness and notes, for the visuals), and adds it to `data/tracks.json`. Your existing titles, descriptions and labels are never overwritten. If you replace the audio for a track on WeeklyBeats, `sync` picks up the new file.
+This downloads new audio, measures its length, waveform, movement (its drums, loudness and notes, for the visuals) and sound (its spectrum and stereo width, for the graphs), and adds it to `data/tracks.json`. Your existing titles, descriptions and labels are never overwritten. If you replace the audio for a track on WeeklyBeats, `sync` picks up the new file.
 
 ## Add a live set
 

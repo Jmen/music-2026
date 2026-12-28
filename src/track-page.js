@@ -19,8 +19,9 @@ const facts = (item) => {
 const neighbourLink = (item, direction) => item && el('a', { class: direction, href: `#/${item.slug}` },
   el('span', {}, kind(item)), item.title);
 
-// The page for a track or a live set. `media` is its player or video, and `setting` a switch to show at the top.
-export const renderTrackPage = (container, { item, items, media, setting, editing, onLabel, onSaved }) => {
+// The page for a track or a live set. `media` is its player or video, `settings` what to choose at the top,
+// and `side` what goes under the words, or beside everything on a wide screen.
+export const renderTrackPage = (container, { item, items, media, settings, side, editing, onLabel, onSaved }) => {
   const position = items.indexOf(item);
   const next = items[position + 1];
 
@@ -55,10 +56,11 @@ export const renderTrackPage = (container, { item, items, media, setting, editin
   };
 
   container.replaceChildren(
-    el('div', { class: 'bar' }, el('a', { class: 'back', href: '#/' }, 'All tracks'), setting),
+    el('div', { class: 'bar' }, el('a', { class: 'back', href: '#/' }, 'All tracks'), el('div', { class: 'settings' }, settings)),
     el('header', {}, el('h1', { tabindex: '-1' }, item.title), facts(item)),
     media,
     shown,
+    ...(side ? [side] : []),
     el('nav', { class: 'neighbours', 'aria-label': 'Other tracks' },
       neighbourLink(items[position - 1], 'earlier'), neighbourLink(next, 'later')),
   );

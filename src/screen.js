@@ -1,4 +1,5 @@
 // Draws the visual that suits a track on a canvas, in time with the player.
+import { createClock } from './clock.js';
 import { el } from './dom.js';
 import { calm, readMovement } from './movement.js';
 import { readNotes } from './notes.js';
@@ -45,20 +46,6 @@ const findHighlight = (song) => {
     if (energy > best.energy) best = { time, energy };
   }
   return (song.hits(best.time, best.time + 2)[0]?.time ?? best.time) + 0.04;
-};
-
-// Players only report their position now and then, so this fills in the moments between.
-const createClock = (player) => {
-  let reported = 0;
-  let at = 0;
-  return () => {
-    const { seconds, playing } = player;
-    if (seconds !== reported || !playing) {
-      reported = seconds;
-      at = performance.now();
-    }
-    return reported + Math.min(0.3, (performance.now() - at) / 1000);
-  };
 };
 
 // `only` names a visual to use for every track, whatever its labels.
