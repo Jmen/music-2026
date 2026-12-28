@@ -69,6 +69,8 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .elsewhere svg { display: block; width: 28px; height: 28px; }
 .elsewhere .wide { width: 36px; }
 .intro .elsewhere { margin-top: 10px; }
+.made-here { margin-top: 8px; font-size: 15px; color: var(--soft); }
+.claude { color: #d97757; font-size: 1.5em; line-height: 0; vertical-align: -.12em; margin-left: 1px; } /* big enough not to look like a footnote */
 .intro-side { max-width: 350px; display: grid; gap: 18px; justify-items: start; }
 
 /* Pads: every place a track can be played from */
