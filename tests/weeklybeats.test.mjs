@@ -45,6 +45,17 @@ test('converts midday and midnight posting times correctly', () => {
   assert.equal(postedAt('May 2, 2026 12:08 am'), '2026-05-02T00:08:00Z');
 });
 
+test('reads the posting date of a track posted today or yesterday', () => {
+  const postedAt = (posted, now) => parseTrackPage(trackPage({ posted }), 'x', new Date(now)).postedAt;
+  assert.equal(postedAt('Yesterday 11:08 pm', '2026-12-28T00:02:00Z'), '2026-12-27T23:08:00Z');
+  assert.equal(postedAt('Yesterday 11:08 pm', '2027-01-01T09:00:00Z'), '2026-12-31T23:08:00Z');
+  assert.equal(postedAt('Today 12:08 am', '2026-12-28T09:00:00Z'), '2026-12-28T00:08:00Z');
+});
+
+test('says which track has a posting date it cannot read, rather than saving it without one', () => {
+  assert.throws(() => parseTrackPage(trackPage({ posted: 'a while ago' }), 'go-fast'), /go-fast.*a while ago/);
+});
+
 test('drops the automatic week label and merges drum and bass into dnb', () => {
   const { labels } = parseTrackPage(trackPage({ tags: ['drum and bass', 'dnb', 'Melodic', 'week 10 2026'] }), 'x');
   assert.deepEqual(labels, ['dnb', 'melodic']);
