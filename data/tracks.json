@@ -37,9 +37,7 @@
     "seconds": 216,
     "audio": "audio/03-rufff-transition.mp3",
     "labels": [
-      "ableton",
       "bass",
-      "electronic",
       "vocal"
     ],
     "description": [
@@ -279,7 +277,6 @@
     "seconds": 132,
     "audio": "audio/36-look-out-for-each-other.mp3",
     "labels": [
-      "ableton",
       "jungle",
       "sound design"
     ],
@@ -328,7 +325,6 @@
     "seconds": 262,
     "audio": "audio/39-one-forty-one.mp3",
     "labels": [
-      "ableton",
       "dubstep",
       "neuro",
       "sound design"
@@ -380,7 +376,6 @@
     "seconds": 292,
     "audio": "audio/42-no-change.mp3",
     "labels": [
-      "ableton",
       "dnb"
     ],
     "description": [
@@ -395,11 +390,8 @@
     "seconds": 199,
     "audio": "audio/44-rusty-croak.mp3",
     "labels": [
-      "ableton",
       "bass",
-      "dnb",
-      "electronic",
-      "synth"
+      "dnb"
     ],
     "description": [
       "I was practising creating an arrangement for tracks to make them more appropriate for mixing in a DJ set",
@@ -415,11 +407,8 @@
     "seconds": 110,
     "audio": "audio/45-lose-control.mp3",
     "labels": [
-      "ableton",
       "bass",
       "dnb",
-      "electronic",
-      "synth",
       "vocal"
     ],
     "description": [
@@ -435,7 +424,6 @@
     "seconds": 223,
     "audio": "audio/46-idea-1.mp3",
     "labels": [
-      "ableton",
       "bass",
       "dubstep"
     ],
@@ -452,13 +440,10 @@
     "seconds": 138,
     "audio": "audio/48-trying-to-be-cool.mp3",
     "labels": [
-      "ableton",
       "bass",
       "dnb",
-      "electronic",
       "minimal",
-      "sound design",
-      "synth"
+      "sound design"
     ],
     "description": [
       "I've been meaning to try out making some minimal dnb for a while, this is my first proper attempt. It's been a good learning for how to make some of the mid bass sounds"
@@ -472,12 +457,10 @@
     "seconds": 279,
     "audio": "audio/49-thirteen.mp3",
     "labels": [
-      "ableton",
       "bass",
       "dnb",
       "live13",
       "music theory",
-      "synth",
       "vocal"
     ],
     "description": [
@@ -495,10 +478,8 @@
     "seconds": 113,
     "audio": "audio/50-scissorhands.mp3",
     "labels": [
-      "ableton",
       "bass",
       "dnb",
-      "electronic",
       "liquid",
       "piano",
       "xmas"
@@ -515,11 +496,8 @@
     "seconds": 149,
     "audio": "audio/51-go-fast.mp3",
     "labels": [
-      "ableton",
       "bass",
       "dnb",
-      "electronic",
-      "synth",
       "vocal"
     ],
     "description": [
@@ -535,12 +513,9 @@
     "seconds": 259,
     "audio": "audio/52-if-you-were-mine.mp3",
     "labels": [
-      "ableton",
       "bass",
       "dancefloor",
       "dnb",
-      "electronic",
-      "synth",
       "vocal"
     ],
     "description": [
