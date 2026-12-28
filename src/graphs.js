@@ -3,7 +3,7 @@
 import { createClock } from './clock.js';
 import { el } from './dom.js';
 import { createHeat } from './heat.js';
-import { findUsual, PITCHES, placeOf, readSound, WIDTHS } from './sound.js';
+import { findUsual, inLufs, PITCHES, placeOf, readSound, WIDTHS } from './sound.js';
 
 const PITCH_LINES = [[50, '50'], [100, '100'], [200, '200'], [500, '500'], [1000, '1k'], [2000, '2k'], [5000, '5k'], [10000, '10k Hz']];
 // The most useful come first, because a small spectrogram only has room for some of them.
@@ -215,6 +215,7 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
   };
 
   const key = el('span', { class: 'key-other' });
+  const otherLoudness = el('span', { class: 'other' });
   const choose = el('select', {
     onchange: () => {
       compared = sounds[choose.value] ?? null;
@@ -226,7 +227,10 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
   others.map(({ slug, title, week }) => el('option', { value: slug }, `Week ${week}: ${title}`)));
   const showKey = () => {
     key.classList.toggle('one-track', Boolean(compared));
-    key.textContent = compared ? tracks.find(({ slug }) => slug === choose.value).title : 'Most of the year';
+    const other = compared ? tracks.find(({ slug }) => slug === choose.value).title : 'Most of the year';
+    key.textContent = other;
+    otherLoudness.textContent = `${other}: ${compared ? inLufs(compared.loudness)
+      : `${inLufs(usual.loudness.low)} to ${inLufs(usual.loudness.high)}`}`;
   };
   showKey();
 
@@ -236,6 +240,7 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
     el('div', { class: 'bar' },
       el('p', { class: 'key' }, el('span', { class: 'key-own' }, track.title), key, el('span', { class: 'key-now' }, 'Right now')),
       el('label', {}, 'Compare with ', choose)),
+    el('p', { class: 'loudness' }, el('b', {}, 'Loudness'), el('span', { class: 'own' }, `${inLufs(own.loudness)} LUFS`), otherLoudness),
     el('div', { class: 'pair' }, figure('Spectrum', spectrum), figure('Stereo width', width)));
 
   const sizes = new ResizeObserver(refresh);

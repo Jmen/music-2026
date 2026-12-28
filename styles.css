@@ -254,6 +254,10 @@ body.stage-filled { overflow: hidden; }
 .graphs .spectrogram canvas { height: 220px; cursor: pointer; }
 .graphs .pair { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; }
 .graphs select { min-height: 36px; max-width: 230px; padding: 0 8px; border: 1px solid var(--soft); border-radius: 5px; background: var(--page); color: var(--ink); font: inherit; }
+.loudness { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.loudness b { color: var(--ink); font-weight: 600; }
+.loudness .own { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+.loudness .other { margin-left: auto; font-variant-numeric: tabular-nums; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .key span { display: inline-flex; align-items: center; gap: 7px; }
 .key span::before { content: ""; width: 14px; height: 3px; border-radius: 1px; background: var(--hot); }

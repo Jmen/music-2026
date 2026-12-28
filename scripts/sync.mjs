@@ -1,7 +1,7 @@
 // Pulls the year's tracks from WeeklyBeats into data/ and audio/.
 // Safe to re-run: it keeps your edits, and skips audio that has not changed.
 import { readFile, rename, stat, writeFile } from 'node:fs/promises';
-import { decode } from './audio.mjs';
+import { decode, measureLoudness } from './audio.mjs';
 import { mergeSynced, toFile } from './catalogue.mjs';
 import { SAMPLE_RATE, saveMovement } from './movement.mjs';
 import { saveNotes } from './notes.mjs';
@@ -66,8 +66,8 @@ const syncTrack = async (slug) => {
   const samples = await decode(file, SAMPLE_RATE);
   await saveMovement(samples, new URL(`data/movement/${slug}.bin`, root));
   await saveNotes(samples, SAMPLE_RATE, new URL(`data/notes/${slug}.bin`, root));
-  const [low, fine] = await Promise.all([LOW_RATE, FINE_RATE].map((rate) => decode(file, rate, 2)));
-  const sound = await saveSound(low, fine, new URL(`data/sound/${slug}.bin`, root));
+  const [loudness, low, fine] = await Promise.all([measureLoudness(file), ...[LOW_RATE, FINE_RATE].map((rate) => decode(file, rate, 2))]);
+  const sound = { loudness, ...await saveSound(low, fine, new URL(`data/sound/${slug}.bin`, root)) };
   return { track: { ...track, seconds, audio, labels, description }, waveform, sound };
 };
 

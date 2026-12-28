@@ -42,16 +42,22 @@ export const readSound = (bytes) => {
   return { looks, seconds, at, calmly, levelAt: (look, pitch) => bytes[look * LOOK_SIZE + pitch] / 255 };
 };
 
-// The middle and the usual spread of a set of tracks, band by band: 1 in 5 are below `low` and 1 in 5 above `high`.
-export const findUsual = (tracks) => {
-  const across = (kind) => tracks[0][kind].map((_, index) => {
-    const sorted = tracks.map((track) => track[kind][index]).sort((a, b) => a - b);
-    const share = (part) => {
-      const position = part * (sorted.length - 1);
-      const below = Math.floor(position);
-      return sorted[below] + ((sorted[below + 1] ?? sorted[below]) - sorted[below]) * (position - below);
-    };
-    return { low: share(0.2), middle: share(0.5), high: share(0.8) };
-  });
-  return { pitches: across('pitches'), widths: across('widths') };
+// The middle and the usual spread of some values: 1 in 5 are below `low` and 1 in 5 above `high`.
+const findSpread = (values) => {
+  const sorted = values.toSorted((a, b) => a - b);
+  const share = (part) => {
+    const position = part * (sorted.length - 1);
+    const below = Math.floor(position);
+    return sorted[below] + ((sorted[below + 1] ?? sorted[below]) - sorted[below]) * (position - below);
+  };
+  return { low: share(0.2), middle: share(0.5), high: share(0.8) };
 };
+
+// What is usual across a set of tracks, for every part of their average sound.
+export const findUsual = (tracks) => {
+  const across = (kind) => tracks[0][kind].map((_, index) => findSpread(tracks.map((track) => track[kind][index])));
+  return { loudness: findSpread(tracks.map(({ loudness }) => loudness)), pitches: across('pitches'), widths: across('widths') };
+};
+
+// Loudness as people write it, with a proper minus sign.
+export const inLufs = (loudness) => loudness.toFixed(1).replace('-', '−');

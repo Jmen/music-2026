@@ -44,6 +44,7 @@ test('every track has its sound measured from beginning to end, and an average t
     const { size } = await stat(new URL(`data/sound/${slug}.bin`, root));
     assert.ok(Math.abs(size / LOOK_SIZE / LOOKS_PER_SECOND - seconds) < 1, slug);
     assert.deepEqual([sounds[slug]?.pitches.length, sounds[slug]?.widths.length], [PITCHES, WIDTHS.length], slug);
+    assert.ok(sounds[slug].loudness > -40 && sounds[slug].loudness < 0, `${slug} is ${sounds[slug].loudness} LUFS`);
   }
 });
 

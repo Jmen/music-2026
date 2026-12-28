@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FINE_RATE, LOW_RATE, measureSound } from '../scripts/sound.mjs';
-import { findUsual, HIGHEST, LOOK_SIZE, LOWEST, PITCHES, pitchAt, placeOf, RANGE, readSound } from '../src/sound.js';
+import { findUsual, HIGHEST, inLufs, LOOK_SIZE, LOWEST, PITCHES, pitchAt, placeOf, RANGE, readSound } from '../src/sound.js';
 
 // Records two channels of made-up sound the way a track is decoded: once slowly for the bass, and once finely.
 const record = (seconds, left, right = left) => [LOW_RATE, FINE_RATE].map((rate) => Int16Array.from({ length: seconds * rate * 2 }, (_, index) => (
@@ -70,8 +70,13 @@ test('places on the graph and pitches match each other', () => {
 });
 
 test('what is usual ignores the odd one out', () => {
-  const track = (value) => ({ pitches: [value], widths: [value] });
-  const { pitches: [usual] } = findUsual([0.4, 0.5, 0.5, 0.5, 0.6, 1].map(track));
+  const track = (value) => ({ loudness: -10 * value, pitches: [value], widths: [value] });
+  const { pitches: [usual], loudness } = findUsual([0.4, 0.5, 0.5, 0.5, 0.6, 1].map(track));
+  assert.equal(loudness.middle, -5);
   assert.equal(usual.middle, 0.5);
   assert.ok(usual.low >= 0.4 && usual.high <= 0.6);
+});
+
+test('loudness is written to one decimal place, with a minus sign', () => {
+  assert.deepEqual([-6.8, -14, -20.06].map(inLufs), ['−6.8', '−14.0', '−20.1']);
 });

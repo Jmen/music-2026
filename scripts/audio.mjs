@@ -13,3 +13,15 @@ export const decode = async (file, rate, channels = 1) => {
   );
   return new Int16Array(stdout.buffer.slice(stdout.byteOffset, stdout.byteOffset + stdout.length - (stdout.length % 2)));
 };
+
+// How loud a whole file is to the ear, in LUFS, as measured by the EBU R 128 standard. Silence gives null.
+export const measureLoudness = async (file) => {
+  const { stderr } = await run(
+    'ffmpeg',
+    ['-hide_banner', '-nostats', '-i', fileURLToPath(file), '-map', '0:a:0', '-af', 'ebur128', '-f', 'null', '-'],
+    { maxBuffer: 64 * 1024 * 1024 },
+  );
+  const [, loudness] = stderr.slice(stderr.lastIndexOf('Summary:')).match(/I:\s*(-?[\d.]+) LUFS/) ?? [];
+  if (loudness === undefined) throw new Error(`ffmpeg gave no loudness for ${file.pathname}`);
+  return Number(loudness) <= -70 ? null : Number(loudness);
+};
