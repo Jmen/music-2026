@@ -44,6 +44,13 @@ test('a stray hit on the way, or just before the drums land, is not the drop', (
   isNear(drops[0], 50);
 });
 
+test('a snare that leads into the drums is not the drop, which lands on a kick', () => {
+  const leadIn = 50 - BEAT / FRAMES_PER_SECOND;
+  const { drops } = readArrangement(track(80, (time) => time < 15 || time >= 30, (time) => time < 15 || time > leadIn - 0.01));
+  assert.equal(drops.length, 1);
+  isNear(drops[0], 50);
+});
+
 test('drums that play on through the breakdown leave the drop with the bass', () => {
   const { drops } = readArrangement(track(60, (time) => time < 15 || time >= 30, () => true));
   assert.equal(drops.length, 1);

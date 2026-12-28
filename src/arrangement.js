@@ -18,7 +18,7 @@ const bassAt = (song, time) => {
 };
 
 // The bass often comes back some bars before the drums. The drop is where the drums land, or where the bass does without them.
-const findLanding = (hits, from, to) => {
+const findLanding = ({ hits, kicks }, from, to) => {
   const count = (start) => hits.filter((time) => time >= start && time < start + BEAT).length;
   const usual = hits.map(count).sort((a, b) => a - b)[Math.floor(hits.length * 0.9)] ?? 0;
   const isBeat = (time) => count(time) >= usual * STEADY;
@@ -27,8 +27,10 @@ const findLanding = (hits, from, to) => {
   if (first === undefined) return from;
   // Stray hits can lead into the beat, so take the one with the most drums after it compared with before.
   const change = (time) => count(time) - count(time - BEAT);
-  return hits.filter((time) => time >= first && time < Math.min(to, first + BEAT))
-    .reduce((best, time) => (change(time) > change(best) ? time : best), first);
+  const isClose = (time) => time >= first && time < Math.min(to, first + BEAT);
+  // It lands on a kick, because a snare is often played as a way in.
+  const landings = kicks.some(isClose) ? kicks.filter(isClose) : hits.filter(isClose);
+  return landings.reduce((best, time) => (change(time) > change(best) ? time : best));
 };
 
 const find = (song) => {
@@ -45,13 +47,15 @@ const find = (song) => {
     if (joined.at(-1) && (isGap || joined.at(-1).bass === stretch.bass)) joined.at(-1).to = stretch.to;
     else joined.push({ ...stretch });
   });
-  const hits = song.hits(0, song.seconds).map(({ time }) => time);
+  const drums = song.hits(0, song.seconds);
+  const timesOf = (list) => list.map(({ time }) => time);
+  const beats = { hits: timesOf(drums), kicks: timesOf(drums.filter(({ kind }) => kind === 'kick')) };
   // The smoothed bass starts to rise a little early, so look for the first moment it is really there.
   return joined.map((stretch, index) => {
     if (!stretch.bass || !index || stretch.to - stretch.from < LASTING) return stretch;
     let at = stretch.from - 0.6;
     while (at < stretch.from + 1 && bassAt(song, at).now < 0.45) at += 1 / 60;
-    return { ...stretch, from: at, drop: findLanding(hits, at, stretch.to), since: joined[index - 1].from };
+    return { ...stretch, from: at, drop: findLanding(beats, at, stretch.to), since: joined[index - 1].from };
   });
 };
 
