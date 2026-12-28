@@ -1,8 +1,10 @@
 import { activeWeeks, lengthLevel, longestStreak, WEEKS } from './activity.js';
+import { createAutoPlay } from './autoplay.js';
 import { clock, el, formatDate, icon, longClock } from './dom.js';
 import { canEdit } from './editor.js';
+import { leavesPageBehind, needsBar } from './follow.js';
 import { renderGrid, setUpTips } from './grid.js';
-import { createPlayer, createScrubber, createVolumeControl } from './player.js';
+import { createPlayer, createScrubber, createVolumeControls } from './player.js';
 import { arrange, neighbour, sharedLabels } from './playlist.js';
 import { createStage } from './stage.js';
 import { renderTrackPage } from './track-page.js';
@@ -26,6 +28,9 @@ let scrubbers = [];
 let video = null;
 let stage = null;
 let startVideo = false;
+let lastPlayed;
+let deck = null; // the player on an open track page
+let focusOn = null;
 
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 const everything = () => [...state.tracks, ...state.live];
@@ -36,8 +41,10 @@ const getNeighbour = (track, step) => neighbour(queue(), track.slug, step, runni
 
 const player = createPlayer({
   getNeighbour,
+  playsOn: () => !deck || autoPlay.on, // the switch is on track pages, so elsewhere the playlist always plays on
   onChange: () => {
     if (player.playing) video?.stop();
+    followMusic();
     showPlayer();
     showPlaying();
     stage?.update();
@@ -46,20 +53,50 @@ const player = createPlayer({
   onProblem: (track) => showProblem(`“${track.title}” could not be played. Check your connection and try again.`),
 });
 
-const volumeControl = createVolumeControl(createVolume({
+const settings = {
   getItem: (key) => window.localStorage.getItem(key),
   setItem: (key, value) => window.localStorage.setItem(key, value),
-}), player.setVolume);
+};
+const volumeControl = createVolumeControls(createVolume(settings), player.setVolume);
+const autoPlay = createAutoPlay(settings);
 
 const showProblem = (message) => {
   $('#problem').textContent = message ?? '';
   $('#problem').hidden = !message;
 };
 
-const addScrubber = (track) => {
+/* The parts of a player, for the bar and for track pages */
+
+const playButton = (track) => el('button', {
+  type: 'button', class: 'pad play-toggle', 'data-slug': track.slug, 'data-play': true, onclick: () => player.toggle(track),
+}, icon('play'), icon('pause'));
+
+const controls = (track) => {
+  const step = (by, label, name) => el('button', {
+    type: 'button', 'aria-label': label, 'data-step': by, 'data-slug': track.slug, onclick: () => moveFrom(track, by),
+  }, icon(name));
+  return el('div', { class: 'controls' }, step(-1, 'Previous track', 'previous'), playButton(track), step(1, 'Next track', 'next'));
+};
+
+const moveFrom = (track, by) => {
+  if (track.slug === player.track?.slug) return player.move(by);
+  // Nothing has played yet, so start with the neighbour of the track on this page.
+  const chosen = getNeighbour(track, by);
+  if (!chosen) return undefined;
+  goTo(chosen.slug);
+  return player.play(chosen);
+};
+
+const timeline = (track) => {
+  const elapsed = el('span', { class: 'elapsed' });
   const scrubber = createScrubber(track, state.waveforms[track.slug] ?? [100], player.seek);
-  scrubbers = [...scrubbers.filter(({ node }) => node.isConnected), { ...scrubber, slug: track.slug }];
-  return scrubber.node;
+  const update = (seconds) => {
+    elapsed.textContent = clock(seconds);
+    scrubber.update(seconds);
+  };
+  update(track.slug === player.track?.slug ? player.seconds : 0);
+  scrubbers = [...scrubbers.filter(({ node }) => node.isConnected), { node: scrubber.node, slug: track.slug, update }];
+  return [elapsed, scrubber.node, el('span', { class: 'total' }, clock(track.seconds))];
 };
 
 /* Home */
@@ -145,6 +182,11 @@ const showPlaying = () => {
     button.classList.toggle('playing', isCurrent && playing);
     button.setAttribute('aria-label', `${isCurrent && playing ? 'Pause' : 'Play'} ${title}`);
   });
+  $$('[data-step]').forEach((button) => {
+    const by = Number(button.dataset.step);
+    // Previous also goes back to the start of the track that is playing, so that one is always useful.
+    button.disabled = !(by < 0 && button.dataset.slug === track?.slug) && !getNeighbour(button.dataset, by);
+  });
   $$('[data-row]').forEach((row) => row.classList.toggle('current', row.dataset.row === track?.slug));
 };
 
@@ -153,51 +195,78 @@ const showTime = () => {
   if (!track) return;
   scrubbers.filter(({ slug }) => slug === track.slug).forEach(({ update }) => update(seconds));
   scrubbers.filter(({ slug }) => slug !== track.slug).forEach(({ update }) => update(0));
-  $('#player .elapsed').textContent = clock(seconds);
   stage?.update();
 };
 
 const showPlayer = () => {
   const { track, playing } = player;
   const bar = $('#player');
+  const isElsewhere = Boolean(track) && track.slug !== deck?.track.slug;
+  deck?.node.classList.toggle('elsewhere', isElsewhere);
+  bar.hidden = !needsBar({ page: deck?.track.slug, now: track?.slug, isInView: deck?.isInView });
+  document.body.classList.toggle('has-player', !bar.hidden);
   if (!track) return;
   if (bar.dataset.track !== track.slug) {
     showProblem(null);
     bar.dataset.track = track.slug;
-    bar.hidden = false;
-    document.body.classList.add('has-player');
-    bar.replaceChildren(
-      el('div', { class: 'controls' },
-        el('button', { type: 'button', 'aria-label': 'Previous track', 'data-step': -1, onclick: () => player.move(-1) }, icon('previous')),
-        el('button', {
-          type: 'button', class: 'pad play-toggle', 'data-slug': track.slug, 'data-play': true, onclick: () => player.toggle(),
-        }, icon('play'), icon('pause')),
-        el('button', { type: 'button', 'aria-label': 'Next track', 'data-step': 1, onclick: () => player.move(1) }, icon('next'))),
+    bar.replaceChildren(...[
+      controls(track),
       el('div', { class: 'now' }, el('a', { href: `#/${track.slug}` }, track.title), el('span', {}, `Week ${track.week}`)),
-      el('span', { class: 'elapsed' }, clock(player.seconds)),
-      addScrubber(track),
-      el('span', { class: 'total' }, clock(track.seconds)),
-      ...(volumeControl ? [volumeControl] : []),
-    );
+      ...timeline(track),
+      volumeControl(),
+    ].filter(Boolean));
   }
-  $('#player [data-step="1"]').disabled = !getNeighbour(track, 1);
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
 };
 
 /* Pages */
 
-const waveformDeck = (track) => el('div', { class: 'deck' },
-  el('button', {
-    type: 'button', class: 'pad play-toggle', 'data-slug': track.slug, 'data-play': true, onclick: () => player.toggle(track),
-  }, icon('play'), icon('pause')),
-  addScrubber(track));
+const openSlug = () => window.location.hash.replace(/^#\/?/, '');
+
+// Swaps the page there and then, in time with the player. It takes the place of the page before in the browser's
+// history, so that Back returns to the list and not to every track heard since.
+const goTo = (slug) => {
+  const { activeElement: used } = document;
+  focusOn = used?.matches('.deck :focus-visible') ? used.dataset.step : null;
+  window.history.replaceState(null, '', `#/${slug}`);
+  showPage();
+};
+
+// Takes an open track page along when the music moves on. In full screen the stage does this itself.
+const followMusic = () => {
+  const [before, now] = [lastPlayed, player.track?.slug];
+  lastPlayed = now;
+  const isBusy = document.body.classList.contains('stage-filled') || $('#track-page .editor');
+  if (isBusy || !leavesPageBehind({ page: openSlug(), before, now })) return;
+  goTo(now);
+};
+
+const autoPlaySwitch = () => el('label', { class: 'auto-play' },
+  el('input', { type: 'checkbox', role: 'switch', checked: autoPlay.on, onchange: ({ target }) => autoPlay.set(target.checked) }),
+  'Auto play next track');
+
+const openDeck = (track) => {
+  const node = el('div', { class: 'deck', role: 'group', 'aria-label': 'Player' },
+    controls(track), ...timeline(track), volumeControl());
+  const sight = new IntersectionObserver(([{ intersectionRatio }]) => {
+    opened.isInView = intersectionRatio >= 0.5;
+    showPlayer();
+  }, { threshold: 0.5 });
+  sight.observe(node.querySelector('.pad'));
+  const opened = { track, node, isInView: true, close: () => sight.disconnect() };
+  return opened;
+};
+const closeDeck = () => {
+  deck?.close();
+  deck = null;
+};
 
 const openStage = (track) => {
   const opened = createStage(track, {
     player,
     rules: state.visuals,
     only: canEdit && new URLSearchParams(window.location.search).get('try'),
-    onMovedOn: ({ slug }) => { window.location.hash = `#/${slug}`; },
+    onMovedOn: ({ slug }) => goTo(slug),
   });
   // The visual is an extra: without it, the page still has everything needed to play the track.
   opened.ready.catch((error) => {
@@ -213,12 +282,15 @@ const closeStage = () => {
 
 const showTrackPage = (item) => {
   closeStage();
+  closeDeck();
   video = item.live ? createVideo(item, { onStart: player.pause }) : null;
   stage = item.live ? null : openStage(item);
+  deck = item.live ? null : openDeck(item);
   renderTrackPage($('#track-page'), {
     item,
     items: arrange(everything(), { order: 'oldest' }),
-    media: video?.node ?? el('div', {}, stage.node, waveformDeck(item)),
+    media: video?.node ?? el('div', {}, stage.node, deck.node),
+    setting: item.live ? null : autoPlaySwitch(),
     editing: state.editing,
     onLabel: (label) => {
       state.label = label;
@@ -236,6 +308,7 @@ const showTrackPage = (item) => {
   });
   state.editing = false;
   showPlaying();
+  showPlayer();
   showTime();
 };
 
@@ -245,7 +318,7 @@ const watch = (set) => {
 };
 
 const showPage = () => {
-  const slug = window.location.hash.replace(/^#\/?/, '');
+  const slug = openSlug();
   const track = everything().find((other) => other.slug === slug);
   const wasHome = !$('#home').hidden;
   if (track && wasHome) homeScroll = window.scrollY;
@@ -257,13 +330,18 @@ const showPage = () => {
   if (track) {
     showTrackPage(track);
     window.scrollTo(0, 0);
-    $('#track-page h1').focus({ preventScroll: true });
+    // Someone using the keyboard to go through the tracks stays on the button they pressed.
+    const stepped = focusOn && $(`.deck [data-step="${focusOn}"]:enabled`);
+    (stepped || $('#track-page h1')).focus({ preventScroll: true });
+    focusOn = null;
     if (startVideo) video?.start();
     startVideo = false;
     return;
   }
   $('#track-page').replaceChildren();
   closeStage();
+  closeDeck();
+  showPlayer();
   video = null;
   if (state.label && !everything().some(({ labels }) => labels.includes(state.label))) state.label = null;
   showActivity();

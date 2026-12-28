@@ -19,8 +19,8 @@ const facts = (item) => {
 const neighbourLink = (item, direction) => item && el('a', { class: direction, href: `#/${item.slug}` },
   el('span', {}, kind(item)), item.title);
 
-// The page for a track or a live set. `media` is its waveform or video.
-export const renderTrackPage = (container, { item, items, media, editing, onLabel, onSaved }) => {
+// The page for a track or a live set. `media` is its player or video, and `setting` a switch to show at the top.
+export const renderTrackPage = (container, { item, items, media, setting, editing, onLabel, onSaved }) => {
   const position = items.indexOf(item);
   const next = items[position + 1];
 
@@ -55,7 +55,7 @@ export const renderTrackPage = (container, { item, items, media, editing, onLabe
   };
 
   container.replaceChildren(
-    el('a', { class: 'back', href: '#/' }, 'All tracks'),
+    el('div', { class: 'bar' }, el('a', { class: 'back', href: '#/' }, 'All tracks'), setting),
     el('header', {}, el('h1', { tabindex: '-1' }, item.title), facts(item)),
     media,
     shown,

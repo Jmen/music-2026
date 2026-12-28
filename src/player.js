@@ -1,7 +1,7 @@
 import { clock, el, icon } from './dom.js';
 
-// Plays one track at a time. getNeighbour(track, step) decides what comes next.
-export const createPlayer = ({ getNeighbour, onChange, onTime, onProblem }) => {
+// Plays one track at a time. getNeighbour(track, step) decides what comes next, and playsOn() whether it does so by itself.
+export const createPlayer = ({ getNeighbour, playsOn, onChange, onTime, onProblem }) => {
   const audio = new Audio();
   let track = null;
 
@@ -61,7 +61,7 @@ export const createPlayer = ({ getNeighbour, onChange, onTime, onProblem }) => {
   audio.addEventListener('pause', () => onChange());
   audio.addEventListener('timeupdate', () => onTime());
   audio.addEventListener('ended', () => {
-    const chosen = getNeighbour(track, 1);
+    const chosen = playsOn() && getNeighbour(track, 1);
     if (chosen) play(chosen);
   });
   audio.addEventListener('error', () => track && onProblem(track));
@@ -83,23 +83,37 @@ const canSetVolume = () => {
   return audio.volume === 0.5;
 };
 
-export const createVolumeControl = (volume, onLevel) => {
-  if (!canSetVolume()) return null;
+// Returns a function that makes a volume control. However many there are, they all show the same level.
+export const createVolumeControls = (volume, onLevel) => {
+  if (!canSetVolume()) return () => null;
+  let views = [];
+  const update = () => {
+    onLevel(volume.level);
+    views.forEach(({ show }) => show());
+  };
+  onLevel(volume.level);
+  return () => {
+    const view = createVolumeView(volume, update);
+    views = [...views.filter(({ node }) => node.isConnected), view];
+    return view.node;
+  };
+};
+
+const createVolumeView = (volume, update) => {
   const slider = el('input', {
     type: 'range', min: 0, max: 100, step: 1, 'aria-label': 'Volume',
     oninput: () => { volume.set(Number(slider.value) / 100); update(); },
   });
   const mute = el('button', { type: 'button', onclick: () => { volume.toggleMute(); update(); } }, icon('sound'), icon('muted'));
-  const update = () => {
+  const show = () => {
     const percent = Math.round(volume.level * 100);
     slider.value = percent;
     slider.setAttribute('aria-valuetext', `${percent}%`);
     mute.classList.toggle('is-muted', percent === 0);
     mute.setAttribute('aria-label', percent === 0 ? 'Unmute' : 'Mute');
-    onLevel(volume.level);
   };
-  update();
-  return el('div', { class: 'volume' }, mute, slider);
+  show();
+  return { node: el('div', { class: 'volume' }, mute, slider), show };
 };
 
 const bars = (values) => {

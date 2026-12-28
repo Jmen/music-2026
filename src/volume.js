@@ -1,12 +1,6 @@
-const SAVED_AS = 'weekly-beats-volume';
+import { ifAllowed } from './storage.js';
 
-const ifAllowed = (action) => {
-  try {
-    return action();
-  } catch {
-    return null; // Some browsers block saved settings. The volume still works for this visit.
-  }
-};
+const SAVED_AS = 'weekly-beats-volume';
 
 // Levels run from 0 (silent) to 1 (full). Muting is not remembered, so nobody returns to a silent site.
 export const createVolume = (storage) => {
