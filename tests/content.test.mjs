@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { FRAME_SIZE, FRAMES_PER_SECOND } from '../src/movement.js';
 import { NOTES, NOTES_PER_SECOND } from '../src/notes.js';
+import { LOOK_SIZE, LOOKS_PER_SECOND, PITCHES, WIDTHS } from '../src/sound.js';
 
 const root = new URL('../', import.meta.url);
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, root), 'utf8'));
@@ -34,6 +35,15 @@ test('every track has the movement and notes its visual follows, from beginning 
     const [movement, notes] = await Promise.all(['movement', 'notes'].map((kind) => stat(new URL(`data/${kind}/${slug}.bin`, root))));
     assert.ok(Math.abs(movement.size / FRAME_SIZE / FRAMES_PER_SECOND - seconds) < 1, slug);
     assert.ok(Math.abs(notes.size / NOTES / NOTES_PER_SECOND - seconds) < 1, slug);
+  }
+});
+
+test('every track has its sound measured from beginning to end, and an average to compare', async () => {
+  const sounds = await readJson('data/sounds.json');
+  for (const { slug, seconds } of tracks) {
+    const { size } = await stat(new URL(`data/sound/${slug}.bin`, root));
+    assert.ok(Math.abs(size / LOOK_SIZE / LOOKS_PER_SECOND - seconds) < 1, slug);
+    assert.deepEqual([sounds[slug]?.pitches.length, sounds[slug]?.widths.length], [PITCHES, WIDTHS.length], slug);
   }
 });
 

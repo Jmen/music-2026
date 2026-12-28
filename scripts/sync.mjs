@@ -5,6 +5,7 @@ import { decode } from './audio.mjs';
 import { mergeSynced, toFile } from './catalogue.mjs';
 import { SAMPLE_RATE, saveMovement } from './movement.mjs';
 import { saveNotes } from './notes.mjs';
+import { FINE_RATE, LOW_RATE, saveSound } from './sound.mjs';
 import { parseProfile, parseTrackPage } from './weeklybeats.mjs';
 
 const ARTIST = 'j_men';
@@ -65,7 +66,9 @@ const syncTrack = async (slug) => {
   const samples = await decode(file, SAMPLE_RATE);
   await saveMovement(samples, new URL(`data/movement/${slug}.bin`, root));
   await saveNotes(samples, SAMPLE_RATE, new URL(`data/notes/${slug}.bin`, root));
-  return { track: { ...track, seconds, audio, labels, description }, waveform };
+  const [low, fine] = await Promise.all([LOW_RATE, FINE_RATE].map((rate) => decode(file, rate, 2)));
+  const sound = await saveSound(low, fine, new URL(`data/sound/${slug}.bin`, root));
+  return { track: { ...track, seconds, audio, labels, description }, waveform, sound };
 };
 
 const syncAll = async (slugs) => {
@@ -91,6 +94,12 @@ const waveforms = {
   ...Object.fromEntries(synced.map(({ track, waveform }) => [track.slug, waveform])),
 };
 
+const sounds = {
+  ...await readJson('data/sounds.json', {}),
+  ...Object.fromEntries(synced.map(({ track, sound }) => [track.slug, sound])),
+};
+
 await writeFile(new URL('data/waveforms.json', root), `${JSON.stringify(waveforms)}\n`);
+await writeFile(new URL('data/sounds.json', root), `${JSON.stringify(sounds)}\n`);
 await writeFile(new URL('data/tracks.json', root), toFile(tracks));
 console.log(`Saved ${tracks.length} tracks, ${tracks.length - existing.length} of them new`);
