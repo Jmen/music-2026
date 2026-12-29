@@ -235,6 +235,7 @@
     "audio": "audio/20-new-memories.mp3",
     "labels": [
       "dnb",
+      "liquid",
       "vocal"
     ],
     "description": [
@@ -252,6 +253,7 @@
     "audio": "audio/21-you-broken-me-into-pieces.mp3",
     "labels": [
       "dnb",
+      "liquid",
       "vocal"
     ],
     "description": [
@@ -268,7 +270,8 @@
     "seconds": 72,
     "audio": "audio/35-restart.mp3",
     "labels": [
-      "dnb"
+      "dnb",
+      "minimal"
     ],
     "description": [
       "I completely fell out of the routine of submitting, so this one I'm keeping it very simple to get back into the practise.",
