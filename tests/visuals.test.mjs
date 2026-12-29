@@ -96,13 +96,63 @@ Object.keys(VISUALS).forEach((name) => {
   });
 });
 
-test('drums light up the tunnel without shaking its walls', () => {
+test('drums light up the tunnel without shaking its walls or the racer', () => {
   const song = createBusySong({ drums: [] });
   for (let frame = 0; frame < 40; frame += 1) {
     const time = 5 + frame / 30;
     const withDrums = new Set(sketch('tunnel', { time }));
     assert.deepEqual(sketch('tunnel', { time, song }).filter((instruction) => !withDrums.has(instruction)), []);
   }
+});
+
+const average = (values) => values.reduce((sum, value) => sum + value, 0) / (values.length || 1);
+
+// The shapes that are only in the tunnel because of its drums, with their corners and how bright they are. The nearest is last.
+const drumShapes = (drums, time, make = createBusySong) => {
+  const shapes = (song) => sketch('tunnel', { time, song }).join('\n').split('beginPath').filter((shape) => /\nfill /.test(shape))
+    .map((shape) => ({
+      corners: [...shape.matchAll(/(?:move|line)To ([\d.-]+),([\d.-]+)/g)].map(([, x, y]) => [Number(x), Number(y)]),
+      brightness: Number(shape.match(/globalAlpha=([\d.e-]+)/)?.[1] ?? 1),
+    }));
+  const without = new Set(shapes(make({ drums: [] })).map(({ corners }) => String(corners)));
+  return shapes(make({ drums })).filter(({ corners }) => corners.length && !without.has(String(corners)));
+};
+const middleOf = ({ corners }) => [0, 1].map((axis) => average(corners.map((corner) => corner[axis])));
+const widthOf = ({ corners }) => Math.max(...corners.map(([x]) => x)) - Math.min(...corners.map(([x]) => x));
+
+test('kicks light the floor left of the middle, and snares right of it', () => {
+  // Drums are 10 frames apart: a kick at 5.33 seconds and a snare at 5.67.
+  const [kick, snare] = [middleOf(drumShapes(['kick'], 5.34).at(-1)), middleOf(drumShapes(['snare'], 5.68).at(-1))];
+  assert.ok(kick[0] < 400 && kick[0] > 205 && kick[1] > 225, `${kick}`);
+  assert.ok(snare[0] > 420 && snare[0] < 615 && snare[1] > 225, `${snare}`);
+});
+
+test('a drum keeps coming closer, and is brightest when it is heard', () => {
+  // The kick at 5.33 is the nearest once the one before it, at 4.67, has faded.
+  const [far, near, heard, passing, going] = [5.15, 5.3, 5.34, 5.42, 5.5].map((time) => drumShapes(['kick'], time).at(-1));
+  [far, near, heard, passing, going].reduce((before, after) => {
+    assert.ok(widthOf(after) > widthOf(before), `${[before, after].map(widthOf)}`);
+    return after;
+  });
+  [far, near, passing, going].forEach(({ brightness }) => assert.ok(brightness < heard.brightness - 0.05, `${brightness} against ${heard.brightness}`));
+  assert.ok(going.brightness < passing.brightness);
+});
+
+test('every kick is heard at the same place on the floor', () => {
+  const [once, again] = [5.34, 6.0067].map((time) => widthOf(drumShapes(['kick'], time).at(-1)));
+  assert.ok(Math.abs(once - again) < once * 0.03, `${[once, again]}`);
+});
+
+test('the pads of a fast roll stay apart', () => {
+  const createRoll = ({ drums }) => createSong(12, { loudness: () => 0.1, isHit: (frame, drum) => drums.includes(drum) && frame % 4 === 0 });
+  // Each pad's corners start with its near edge, which is lower on the screen than its far one.
+  const pads = drumShapes(['kick'], 5, createRoll).map(({ corners }) => ({ near: corners[0][1], far: corners[3][1] }));
+  assert.ok(pads.length > 8, `${pads.length} pads`);
+  pads.sort((a, b) => a.near - b.near).slice(1).forEach((nearer, index) => assert.ok(nearer.far > pads[index].near, `pad ${index}`));
+});
+
+test('nothing marks out the lanes of the tunnel but the drums', () => {
+  assert.deepEqual(sketch('tunnel', { time: 5 }).filter((instruction) => instruction.startsWith('stroke')), []);
 });
 
 // How far drums move each ribbon, from the top one down, compared with the same music without them.
@@ -148,7 +198,6 @@ const strayed = (time, song = buildingSong) => {
     return [x + backX - 410, y + backY - 205];
   });
 };
-const average = (values) => values.reduce((sum, value) => sum + value, 0) / (values.length || 1);
 const howFarApart = (time) => average(strayed(time).map(([x, y]) => Math.hypot(x, y)));
 
 test('the record is whole when little is going on, and comes further apart as more does', () => {

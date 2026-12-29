@@ -36,7 +36,7 @@ Each track page has a visual that follows the music. A track's labels decide whi
 | `nerves` | A web of nerves that kicks fire outwards through and snares fire inwards | `neuro` |
 | `orbits` | A solar system, each orbit glowing with its own part of the sound | `minimal` |
 | `pressure` | A field of dots, squeezed in the build and thrown open by the drop | `dancefloor` |
-| `tunnel` | A tunnel of pads that kicks and snares light up as they fly towards you, glowing with the bass | `dnb` |
+| `tunnel` | A racer in a tunnel that glows with the bass, flying over pads that light up with each kick and snare | `dnb` |
 | `pads` | The year's 52 pads, lit like a Launchpad | everything else |
 
 The first line that matches a track wins, which is why `liquid` comes before `dnb`. If you rename a label, rename it there too.
