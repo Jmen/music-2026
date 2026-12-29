@@ -3,6 +3,7 @@
 // what makes one track comparable with another.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { LOOK_SIZE, LOOKS_PER_SECOND, PITCHES, pitchAt, RANGE, WIDTHS } from '../src/sound.js';
+import { decode, measureLoudness } from './audio.mjs';
 import { createFourier } from './fourier.mjs';
 
 // Bass needs a long look to tell its pitches apart, and hi-hats a short one to catch them, so the sound is read twice.
@@ -95,8 +96,15 @@ export const measureSound = (low, fine) => {
   };
 };
 
-export const saveSound = async (low, fine, file) => {
+// Everything about the sound of an audio file, along with its loudness.
+export const measureFile = async (source) => {
+  const [loudness, low, fine] = await Promise.all([measureLoudness(source), ...[LOW_RATE, FINE_RATE].map((rate) => decode(source, rate, 2))]);
   const { bytes, average } = measureSound(low, fine);
+  return { bytes, average: { loudness, ...average } };
+};
+
+export const saveSound = async (source, file) => {
+  const { bytes, average } = await measureFile(source);
   await mkdir(new URL('.', file), { recursive: true });
   await writeFile(file, bytes);
   return average;

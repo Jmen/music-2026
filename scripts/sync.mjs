@@ -1,11 +1,11 @@
 // Pulls the year's tracks from WeeklyBeats into data/ and audio/.
 // Safe to re-run: it keeps your edits and your own exports, and skips audio that has not changed there.
 import { readFile, rename, stat, writeFile } from 'node:fs/promises';
-import { decode, measureLoudness } from './audio.mjs';
+import { decode } from './audio.mjs';
 import { homeOf, mergeSynced, needsDownload, toFile } from './catalogue.mjs';
 import { SAMPLE_RATE, saveMovement } from './movement.mjs';
 import { saveNotes } from './notes.mjs';
-import { FINE_RATE, LOW_RATE, saveSound } from './sound.mjs';
+import { saveSound } from './sound.mjs';
 import { parseProfile, parseTrackPage } from './weeklybeats.mjs';
 
 const ARTIST = 'j_men';
@@ -69,8 +69,7 @@ const syncTrack = async (nameThere) => {
   const samples = await decode(file, SAMPLE_RATE);
   await saveMovement(samples, new URL(`data/movement/${slug}.bin`, root));
   await saveNotes(samples, SAMPLE_RATE, new URL(`data/notes/${slug}.bin`, root));
-  const [loudness, low, fine] = await Promise.all([measureLoudness(file), ...[LOW_RATE, FINE_RATE].map((rate) => decode(file, rate, 2))]);
-  const sound = { loudness, ...await saveSound(low, fine, new URL(`data/sound/${slug}.bin`, root)) };
+  const sound = await saveSound(file, new URL(`data/sound/${slug}.bin`, root));
   return { nameThere, download, track: { ...track, slug, seconds, audio, labels, description }, waveform, sound };
 };
 
