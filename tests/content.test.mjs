@@ -62,8 +62,9 @@ test('the page brings its own fonts, styles and code, so that visiting it tells 
   }
 });
 
+const says = Object.fromEntries([...page.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g)].map(([, name, content]) => [name, content]));
+
 test('a shared link shows a large picture, which is here and the size the page says', async () => {
-  const says = Object.fromEntries([...page.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g)].map(([, name, content]) => [name, content]));
   assert.equal(says['twitter:card'], 'summary_large_image');
   assert.ok(says['og:image']?.startsWith(says['og:url']), 'other sites need the full address of the picture');
   const picture = await readFile(new URL(says['og:image'].slice(says['og:url'].length), root));
@@ -71,6 +72,15 @@ test('a shared link shows a large picture, which is here and the size the page s
   assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)].map(String), [says['og:image:width'], says['og:image:height']]);
   assert.ok(picture.length < 300 * 1024, 'WhatsApp may leave out a larger picture');
   assert.ok(says['og:image:alt']);
+});
+
+test('a shared link plays the reel, which is small enough for Messages', async () => {
+  assert.ok(says['og:video']?.startsWith(says['og:url']), 'other sites need the full address of the video');
+  assert.equal(says['og:video:type'], 'video/mp4');
+  const sizes = await Promise.all(['og:video', 'og:image'].map((name) => stat(new URL(says[name].slice(says['og:url'].length), root))));
+  assert.ok(sizes.reduce((sum, { size }) => sum + size, 0) < 10e6, 'Messages plays no more than 10 MB, with the picture');
+  assert.equal(says['og:type'], 'video.other');
+  assert.ok(page.indexOf('og:type') > page.indexOf('twitter:card'), 'Discord goes by the last of these two, and the other one only shows the picture');
 });
 
 test('the page tells browsers to run only its own code, and to load nothing else but a YouTube video', () => {
