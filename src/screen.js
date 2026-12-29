@@ -62,7 +62,7 @@ export const createScreen = ({ player, rules, only }) => {
   const isPlaying = () => player.playing && player.track.slug === shown.track?.slug;
 
   const draw = () => {
-    if (!shown.song || !canvas.width) return;
+    if (!shown.song || !canvas.width || !canvas.clientWidth || !canvas.clientHeight) return; // it has no size while it is hidden
     const scale = canvas.width / canvas.clientWidth;
     context.setTransform(scale, 0, 0, scale, 0, 0);
     shown.draw(context, {
