@@ -20,10 +20,28 @@ const neighbourLink = (item, direction) => item && el('a', { class: direction, h
   el('span', {}, kind(item)), item.title);
 
 // The page for a track or a live set. `media` is its player or video, `settings` what to choose at the top,
-// and `side` what goes under the words, or beside everything on a wide screen.
-export const renderTrackPage = (container, { item, items, media, settings, side, editing, onChoose, onSaved }) => {
-  const position = items.indexOf(item);
-  const next = items[position + 1];
+// and `side` what goes under the words, or beside everything on a wide screen. `getPlace` gives what comes before and after
+// it in the list on screen, and the name of the filter if there is one.
+export const renderTrackPage = (container, { item, items, getPlace, media, settings, side, editing, onChoose, onClear, onSaved }) => {
+  const way = el('div', { class: 'way' });
+  const neighbours = el('nav', { class: 'neighbours', 'aria-label': 'Other tracks' });
+  const showPlace = () => {
+    const { filter, position, count, previous, next } = getPlace();
+    const place = position ? `${position} of ${count}` : String(count);
+    way.replaceChildren(
+      el('a', { class: 'back', href: '#/' }, filter ? 'Tracks' : 'All tracks'),
+      ...(filter ? [el('button', {
+        type: 'button', class: 'label', title: 'Turn the filter off',
+        onclick: () => {
+          onClear();
+          showPlace();
+          way.querySelector('a').focus();
+        },
+      }, ...filter, el('span', {}, place), el('span', { class: 'off', 'aria-hidden': 'true' }, '×'), el('span', { class: 'unseen' }, 'Turn the filter off'))] : []),
+    );
+    neighbours.replaceChildren(...[neighbourLink(previous, 'earlier'), neighbourLink(next, 'later')].filter(Boolean));
+  };
+  showPlace();
 
   const words = ({ description, labels, favourite }) => el('div', { class: 'words' },
     description.map((paragraph) => el('p', {}, withLinks(paragraph))),
@@ -35,10 +53,11 @@ export const renderTrackPage = (container, { item, items, media, settings, side,
 
   const editor = () => createEditor(item, {
     allLabels: [...new Set(items.flatMap(({ labels }) => labels))].sort(),
-    next,
+    next: getPlace().next,
     onSaved: (saved, then) => {
       item = { ...item, ...saved };
       onSaved(item, then);
+      showPlace();
       if (!then) show(words(item));
     },
     onCancel: () => show(words(item)),
@@ -56,12 +75,11 @@ export const renderTrackPage = (container, { item, items, media, settings, side,
   };
 
   container.replaceChildren(
-    el('div', { class: 'bar' }, el('a', { class: 'back', href: '#/' }, 'All tracks'), el('div', { class: 'settings' }, settings)),
+    el('div', { class: 'bar' }, way, el('div', { class: 'settings' }, settings)),
     el('header', {}, el('h1', { tabindex: '-1' }, item.title), facts(item)),
     media,
     shown,
     ...(side ? [side] : []),
-    el('nav', { class: 'neighbours', 'aria-label': 'Other tracks' },
-      neighbourLink(items[position - 1], 'earlier'), neighbourLink(next, 'later')),
+    neighbours,
   );
 };

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrange, neighbour, sharedLabels } from '../src/playlist.js';
+import { arrange, findPlace, neighbour, sharedLabels } from '../src/playlist.js';
 
 const tracks = [
   { slug: 'one', postedAt: '2026-01-04T22:00:00Z', labels: ['dnb', 'vocal'] },
@@ -54,4 +54,19 @@ test('when the playing track is filtered out, next carries on from where it sat 
 
 test('labels shared by two or more tracks become filters, most used first', () => {
   assert.deepEqual(sharedLabels(tracks), [{ label: 'dnb', count: 3 }, { label: 'vocal', count: 2 }]);
+});
+
+const placeOf = (slug, chosen) => {
+  const { previous, next, ...place } = findPlace(tracks, slug, chosen);
+  return { ...place, previous: previous?.slug, next: next?.slug };
+};
+
+test('a track page leads to its neighbours in the list it was chosen from', () => {
+  assert.deepEqual(placeOf('three', { order: 'oldest' }), { position: 3, count: 4, previous: 'two', next: 'four' });
+  assert.deepEqual(placeOf('three', { order: 'oldest', label: 'dnb' }), { position: 2, count: 3, previous: 'one', next: 'four' });
+  assert.deepEqual(placeOf('four', { order: 'newest', label: 'vocal' }), { position: 1, count: 2, previous: undefined, next: 'one' });
+});
+
+test('a track that is not in the filter has no place in it, but still leads into it', () => {
+  assert.deepEqual(placeOf('two', { order: 'oldest', label: 'dnb' }), { position: null, count: 3, previous: 'one', next: 'three' });
 });

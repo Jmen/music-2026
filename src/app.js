@@ -5,7 +5,7 @@ import { leavesPageBehind, needsBar } from './follow.js';
 import { createGraphs } from './graphs.js';
 import { renderGrid, setUpTips } from './grid.js';
 import { createPlayer, createScrubber, createVolumeControls } from './player.js';
-import { arrange, isIn, neighbour, sharedLabels } from './playlist.js';
+import { arrange, findPlace, isIn, neighbour, sharedLabels } from './playlist.js';
 import { createScreen } from './screen.js';
 import { createSetting } from './setting.js';
 import { createStage } from './stage.js';
@@ -183,6 +183,12 @@ const showTracks = () => {
     onWatch: watch,
   });
   showPlaying();
+};
+
+// The filter as it is shown, or nothing while everything is.
+const nameFilter = ({ label, favourites }) => {
+  if (favourites) return [icon('crown'), 'Favourites'];
+  return label ? [label] : null;
 };
 
 const setChosen = ({ label = null, favourites = false }) => Object.assign(state, { label, favourites });
@@ -379,7 +385,8 @@ const showTrackPage = (item) => {
   const side = !item.live && state.sounds[item.slug] ? createSide(item) : null;
   renderTrackPage($('#track-page'), {
     item,
-    items: arrange(everything(), { order: 'oldest' }),
+    items: everything(),
+    getPlace: () => ({ ...findPlace(everything(), item.slug, state), filter: nameFilter(state) }),
     media: video?.node ?? el('div', {}, stage.node, deck.node),
     settings: item.live ? [] : [side?.button, autoPlaySwitch()],
     side: side?.node,
@@ -389,13 +396,19 @@ const showTrackPage = (item) => {
       homeScroll = null;
       window.location.hash = '#/';
     },
+    onClear: () => {
+      setChosen({});
+      showPlaying(); // the player's own buttons can go further now
+    },
     onSaved: (saved, next) => {
       const replace = (list) => list.map((other) => (other.slug === saved.slug ? saved : other));
       state.tracks = replace(state.tracks);
       state.live = replace(state.live);
+      if (!everything().some(isIn(state))) setChosen({});
       // New labels can mean a new visual.
       stage?.show(saved).catch(() => {});
       if (saved.slug === player.track?.slug) preview?.show(saved).catch(() => {});
+      showPlaying();
       state.editing = Boolean(next);
       if (next) window.location.hash = `#/${next.slug}`;
     },

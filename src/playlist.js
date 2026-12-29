@@ -18,6 +18,15 @@ export const neighbour = (list, slug, step, runningOrder = list) => {
   return runningOrder[index] ?? null;
 };
 
+// Where an item is in the list on screen, from 1, and what comes either side of it there. It has no position if it is not
+// in what was chosen.
+export const findPlace = (items, slug, chosen) => {
+  const list = arrange(items, chosen);
+  const runningOrder = arrange(items, { order: chosen.order });
+  const [previous, next] = [-1, 1].map((step) => neighbour(list, slug, step, runningOrder));
+  return { previous, next, position: list.findIndex((item) => item.slug === slug) + 1 || null, count: list.length };
+};
+
 export const sharedLabels = (tracks) => {
   const counts = new Map();
   tracks.flatMap(({ labels }) => labels).forEach((label) => counts.set(label, (counts.get(label) ?? 0) + 1));
