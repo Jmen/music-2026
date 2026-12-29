@@ -11,9 +11,9 @@ const PITCH_NAMES = [[100, '100'], [1000, '1k'], [10000, '10k'], [20000, '20k'],
 const MAIN_LINES = [100, 1000, 10000];
 const FINE_LINES = [10, 100, 1000, 10000].flatMap((start) => [2, 3, 4, 5, 6, 7, 8, 9].map((times) => start * times)).filter((pitch) => pitch < 20000);
 // The most useful come first, because a small spectrogram only has room for some of them.
-const SPECTROGRAM_LINES = [[100, '100 Hz'], [1000, '1k'], [10000, '10k'], [5000, '5k'], [500, '500'], [50, '50'], [200, '200'], [2000, '2k']];
+const SPECTROGRAM_LINES = [[100, '100'], [1000, '1k'], [10000, '10k'], [5000, '5k'], [500, '500'], [50, '50'], [200, '200'], [2000, '2k']];
 const SPECTROGRAM_BOTTOM = Math.floor(placeOf(20) * PITCHES); // music has next to nothing below 20 Hz, so it starts there
-const MARGIN = 50; // pixels beside a spectrogram, for its markers
+const MARGIN = 36; // pixels to the left of a spectrogram, for its markers
 const SMALL = 12; // pixels, for the words on a graph
 const [FAINT, BRIGHT] = [0.22, 0.88]; // the levels a spectrogram goes from dark to light between
 const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -92,16 +92,17 @@ export const createGraphs = (track, { tracks, sounds, references, player }) => {
       const room = width - MARGIN;
       context.save();
       context.beginPath();
-      context.roundRect(0, 0, room, height, 5);
+      context.roundRect(MARGIN, 0, room, height, 5);
       context.clip();
       context.imageSmoothingQuality = 'high';
-      context.drawImage(painted.picture, 0, 0, room, height);
+      context.drawImage(painted.picture, MARGIN, 0, room, height);
       const place = getPlace();
       if (place !== null) {
+        const at = MARGIN + place * room;
         context.fillStyle = colours.page; // an edge, so that the line shows on any colour
-        context.fillRect(place * room - 3, 0, 6, height);
+        context.fillRect(at - 3, 0, 6, height);
         context.fillStyle = colours.ink;
-        context.fillRect(place * room - 1, 0, 2, height);
+        context.fillRect(at - 1, 0, 2, height);
       }
       context.restore();
       context.textBaseline = 'middle';
@@ -111,8 +112,8 @@ export const createGraphs = (track, { tracks, sounds, references, player }) => {
         if (taken.some((other) => Math.abs(other - y) < SMALL * 1.1)) return;
         taken.push(y);
         context.fillStyle = colours.soft;
-        context.fillRect(room + 3, y - 0.5, 5, 1);
-        context.fillText(name, room + 12, Math.min(height - SMALL / 2, Math.max(SMALL / 2, y + 1)));
+        context.fillRect(MARGIN - 8, y - 0.5, 5, 1);
+        context.fillText(name, MARGIN - 12 - context.measureText(name).width, Math.min(height - SMALL / 2, Math.max(SMALL / 2, y + 1)));
       });
     });
     return graph;
@@ -120,8 +121,8 @@ export const createGraphs = (track, { tracks, sounds, references, player }) => {
   const describe = (title) => `Spectrogram of ${title}: time across, pitch up, from dark where it is quiet through red to yellow where it is loud`;
   const spectrogram = createSpectrogram(describe(track.title), () => sound, () => (isLoaded() ? clock() / track.seconds : null));
   spectrogram.canvas.addEventListener('click', ({ offsetX }) => {
-    const share = offsetX / (spectrogram.canvas.clientWidth - MARGIN);
-    if (share <= 1) player.seek(track, share * track.seconds);
+    const share = (offsetX - MARGIN) / (spectrogram.canvas.clientWidth - MARGIN);
+    if (share >= 0 && share <= 1) player.seek(track, share * track.seconds);
   });
 
   const spectrum = createCanvas(`Average spectrum of ${track.title}, compared with the rest of the year or a reference`, (context, width, height) => {
