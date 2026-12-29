@@ -47,9 +47,17 @@ To change how a visual looks, edit its file in `src/visuals/`. Keep big areas fr
 
 ## Compare tracks
 
-Each track page has graphs of its sound: a spectrogram, its spectrum, and its stereo width, and its loudness in LUFS (EBU R 128, over the whole track). The yellow lines are the average of the fullest 30% of the track. **Compare with** puts them beside the rest of the year, or beside any other track.
+Each track page has graphs of its sound: a spectrogram, its spectrum, and its stereo width, and its loudness in LUFS (EBU R 128, over the whole track). The yellow lines are the average of the fullest 30% of the track. **Compare with** puts them beside the rest of the year, or beside a reference by someone else and its spectrogram.
 
 Every track is measured against its own level, so quiet and loud mixes compare fairly on tone and width.
+
+To add a reference from a track that you have on this computer:
+
+```bash
+npm run reference -- "/path/to/their track.aiff"
+```
+
+This saves its artist, title and average sound in `data/references.json`, and its spectrogram in `data/references/`, and never the audio. Both are part of the site, so everyone can see them. To remove one, delete its line and its file.
 
 ## Add new tracks
 

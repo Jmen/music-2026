@@ -14,6 +14,13 @@ export const decode = async (file, rate, channels = 1) => {
   return new Int16Array(stdout.buffer.slice(stdout.byteOffset, stdout.byteOffset + stdout.length - (stdout.length % 2)));
 };
 
+// The details saved in an audio file, such as its artist and title.
+export const readTags = async (file) => {
+  const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format_tags', '-of', 'json', fileURLToPath(file)]);
+  const tags = Object.entries(JSON.parse(stdout).format?.tags ?? {});
+  return Object.fromEntries(tags.map(([name, value]) => [name.toLowerCase(), value.trim()]));
+};
+
 // How loud a whole file is to the ear, in LUFS, as measured by the EBU R 128 standard. Silence gives null.
 export const measureLoudness = async (file) => {
   const { stderr } = await run(

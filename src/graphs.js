@@ -1,5 +1,6 @@
 // The graphs of a track's sound on its page: a spectrogram of the whole track, its spectrum, and how wide it is. The last
-// two show the average of the track beside the rest of the year, or beside one other track, and move while it plays.
+// two show the average of the track beside the rest of the year, or beside a reference by someone else, and move while
+// it plays. A reference has its own spectrogram.
 import { createClock } from './clock.js';
 import { el } from './dom.js';
 import { createHeat } from './heat.js';
@@ -64,7 +65,7 @@ const paint = (sound, across, heat) => {
   return picture;
 };
 
-export const createGraphs = (track, { tracks, sounds, player }) => {
+export const createGraphs = (track, { tracks, sounds, references, player }) => {
   const colours = readColours();
   const heat = createHeat(toChannels(colours.page));
   const clock = createClock(player);
@@ -73,50 +74,57 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
   const usual = findUsual(others.map(({ slug }) => sounds[slug]));
 
   let sound = null;
-  let picture = null;
-  let compared = null; // another track's average, or nothing for the rest of the year
+  let compared = null; // a reference, or nothing for the rest of the year
   let onScreen = true;
   let waiting = 0;
 
   const isLoaded = () => player.track?.slug === track.slug;
   const now = () => (sound && isLoaded() ? sound[lessMotion.matches ? 'calmly' : 'at'](clock()) : null);
 
-  const spectrogram = createCanvas(`Spectrogram of ${track.title}: time across, pitch up, from dark where it is quiet through red to yellow where it is loud`, (context, width, height) => {
-    if (!sound) return;
-    const across = Math.min(sound.looks, spectrogram.canvas.width);
-    if (picture?.width !== across) picture = paint(sound, across, heat);
-    const room = width - MARGIN;
-    context.save();
-    context.beginPath();
-    context.roundRect(0, 0, room, height, 5);
-    context.clip();
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(picture, 0, 0, room, height);
-    if (isLoaded()) {
-      const at = (clock() / track.seconds) * room;
-      context.fillStyle = colours.page; // an edge, so that the line shows on any colour
-      context.fillRect(at - 3, 0, 6, height);
-      context.fillStyle = colours.ink;
-      context.fillRect(at - 1, 0, 2, height);
-    }
-    context.restore();
-    context.textBaseline = 'middle';
-    const taken = [];
-    SPECTROGRAM_LINES.forEach(([pitch, name]) => {
-      const y = height * (1 - (placeOf(pitch) * PITCHES - SPECTROGRAM_BOTTOM) / (PITCHES - SPECTROGRAM_BOTTOM));
-      if (taken.some((other) => Math.abs(other - y) < SMALL * 1.1)) return;
-      taken.push(y);
-      context.fillStyle = colours.soft;
-      context.fillRect(room + 3, y - 0.5, 5, 1);
-      context.fillText(name, room + 12, Math.min(height - SMALL / 2, Math.max(SMALL / 2, y + 1)));
+  // `getSound` gives nothing until it has loaded. `getPlace` gives how far through it is playing, from 0 to 1, if it is.
+  const createSpectrogram = (label, getSound, getPlace = () => null) => {
+    let painted = {};
+    const graph = createCanvas(label, (context, width, height) => {
+      const shown = getSound();
+      if (!shown) return;
+      const across = Math.min(shown.looks, graph.canvas.width);
+      if (painted.sound !== shown || painted.across !== across) painted = { sound: shown, across, picture: paint(shown, across, heat) };
+      const room = width - MARGIN;
+      context.save();
+      context.beginPath();
+      context.roundRect(0, 0, room, height, 5);
+      context.clip();
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(painted.picture, 0, 0, room, height);
+      const place = getPlace();
+      if (place !== null) {
+        context.fillStyle = colours.page; // an edge, so that the line shows on any colour
+        context.fillRect(place * room - 3, 0, 6, height);
+        context.fillStyle = colours.ink;
+        context.fillRect(place * room - 1, 0, 2, height);
+      }
+      context.restore();
+      context.textBaseline = 'middle';
+      const taken = [];
+      SPECTROGRAM_LINES.forEach(([pitch, name]) => {
+        const y = height * (1 - (placeOf(pitch) * PITCHES - SPECTROGRAM_BOTTOM) / (PITCHES - SPECTROGRAM_BOTTOM));
+        if (taken.some((other) => Math.abs(other - y) < SMALL * 1.1)) return;
+        taken.push(y);
+        context.fillStyle = colours.soft;
+        context.fillRect(room + 3, y - 0.5, 5, 1);
+        context.fillText(name, room + 12, Math.min(height - SMALL / 2, Math.max(SMALL / 2, y + 1)));
+      });
     });
-  });
+    return graph;
+  };
+  const describe = (title) => `Spectrogram of ${title}: time across, pitch up, from dark where it is quiet through red to yellow where it is loud`;
+  const spectrogram = createSpectrogram(describe(track.title), () => sound, () => (isLoaded() ? clock() / track.seconds : null));
   spectrogram.canvas.addEventListener('click', ({ offsetX }) => {
     const share = offsetX / (spectrogram.canvas.clientWidth - MARGIN);
     if (share <= 1) player.seek(track, share * track.seconds);
   });
 
-  const spectrum = createCanvas(`Average spectrum of ${track.title}, compared with the rest of the year or another track`, (context, width, height) => {
+  const spectrum = createCanvas(`Average spectrum of ${track.title}, compared with the rest of the year or a reference`, (context, width, height) => {
     const floor = height - SMALL - 10;
     const x = (index) => ((index + 0.5) / PITCHES) * width;
     const y = (level) => floor * (1 - level);
@@ -170,7 +178,7 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
     line(own.pitches, colours.hot);
   });
 
-  const width = createCanvas(`Stereo width of ${track.title} in four bands, compared with the rest of the year or another track`, (context, across, height) => {
+  const width = createCanvas(`Stereo width of ${track.title} in four bands, compared with the rest of the year or a reference`, (context, across, height) => {
     const foot = SMALL + 10;
     const names = 68;
     const room = across - names;
@@ -216,7 +224,11 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
     write('wide', across, 1);
   });
 
-  const graphs = [spectrogram, spectrum, width];
+  // The same for a reference, which is only fetched when it is chosen.
+  let otherSound = null;
+  const otherSpectrogram = createSpectrogram('', () => otherSound);
+
+  const graphs = [spectrogram, otherSpectrogram, spectrum, width];
   const run = () => {
     waiting = 0;
     if (!node.isConnected) return;
@@ -229,18 +241,41 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
 
   const key = el('span', { class: 'key-other' });
   const otherLoudness = el('span', { class: 'other' });
+  const loadSound = async (title, file) => {
+    const response = await fetch(file);
+    if (!response.ok) throw new Error(`The sound of ${title} answered ${response.status}`);
+    return readSound(new Uint8Array(await response.arrayBuffer()));
+  };
+  const showOther = async (reference) => {
+    otherSound = null;
+    otherFigure.hidden = !reference;
+    node.classList.toggle('comparing', Boolean(reference));
+    if (!reference) return;
+    otherFigure.firstChild.textContent = reference.title;
+    otherSpectrogram.canvas.setAttribute('aria-label', describe(reference.title));
+    const loaded = await loadSound(reference.title, `data/references/${reference.slug}.bin`);
+    if (compared !== reference) return; // another was chosen in the meantime
+    otherSound = loaded;
+    refresh();
+  };
   const choose = el('select', {
     onchange: () => {
-      compared = sounds[choose.value] ?? null;
+      const reference = references.find(({ slug }) => slug === choose.value) ?? null;
+      compared = reference;
       showKey();
+      // The other graphs still compare without it.
+      showOther(reference).catch((error) => {
+        console.error(error);
+        if (compared === reference) showOther(null);
+      });
       refresh();
     },
   },
   el('option', { value: '' }, 'the rest of the year'),
-  others.map(({ slug, title, week }) => el('option', { value: slug }, `Week ${week}: ${title}`)));
+  references.map(({ slug, artist, title }) => el('option', { value: slug }, `${artist}: ${title}`)));
   const showKey = () => {
     key.classList.toggle('one-track', Boolean(compared));
-    const other = compared ? tracks.find(({ slug }) => slug === choose.value).title : 'Most of the year';
+    const other = compared?.title ?? 'Most of the year';
     key.textContent = other;
     otherLoudness.textContent = `${other}: ${compared ? inLufs(compared.loudness)
       : `${inLufs(usual.loudness.low)} to ${inLufs(usual.loudness.high)}`}`;
@@ -248,11 +283,14 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
   showKey();
 
   const figure = (title, { canvas }, name) => el('figure', { class: name }, el('figcaption', {}, title), canvas);
+  const otherFigure = figure('', otherSpectrogram, 'spectrogram other');
+  otherFigure.hidden = true;
   const node = el('section', { class: 'graphs', 'aria-label': 'Sound' },
     figure('Spectrogram', spectrogram, 'spectrogram'),
     el('div', { class: 'bar' },
       el('p', { class: 'key' }, el('span', { class: 'key-own' }, track.title), key, el('span', { class: 'key-now' }, 'Right now')),
       el('label', {}, 'Compare with ', choose)),
+    otherFigure,
     el('p', { class: 'loudness' }, el('b', {}, 'Loudness'), el('span', { class: 'own' }, `${inLufs(own.loudness)} LUFS`), otherLoudness),
     el('div', { class: 'pair' }, figure('Spectrum', spectrum), figure('Stereo width', width)));
 
@@ -265,9 +303,7 @@ export const createGraphs = (track, { tracks, sounds, player }) => {
   sight.observe(node);
 
   const load = async () => {
-    const response = await fetch(`data/sound/${track.slug}.bin`);
-    if (!response.ok) throw new Error(`The sound of ${track.title} answered ${response.status}`);
-    sound = readSound(new Uint8Array(await response.arrayBuffer()));
+    sound = await loadSound(track.title, `data/sound/${track.slug}.bin`);
     refresh();
   };
 

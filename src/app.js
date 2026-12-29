@@ -21,6 +21,7 @@ const state = {
   live: [],
   waveforms: {},
   sounds: {},
+  references: [],
   visuals: [],
   order: 'oldest',
   label: null,
@@ -318,7 +319,7 @@ const closeStage = () => {
 };
 
 const openGraphs = (track) => {
-  const opened = createGraphs(track, { tracks: state.tracks, sounds: state.sounds, player });
+  const opened = createGraphs(track, { tracks: state.tracks, sounds: state.sounds, references: state.references, player });
   // Like the visual, these are an extra.
   opened.ready.catch((error) => {
     console.error(error);
@@ -462,10 +463,10 @@ const load = async (path) => {
 };
 
 try {
-  const [tracks, live, waveforms, visuals, sounds] = await Promise.all(
-    ['data/tracks.json', 'data/live.json', 'data/waveforms.json', 'data/visuals.json', 'data/sounds.json'].map(load),
+  const [tracks, live, waveforms, visuals, sounds, references] = await Promise.all(
+    ['data/tracks.json', 'data/live.json', 'data/waveforms.json', 'data/visuals.json', 'data/sounds.json', 'data/references.json'].map(load),
   );
-  Object.assign(state, { tracks, waveforms, visuals, sounds, live: live.map((set) => ({ ...set, live: true })) });
+  Object.assign(state, { tracks, waveforms, visuals, sounds, references, live: live.map((set) => ({ ...set, live: true })) });
   setUp();
   showPage();
 } catch (error) {

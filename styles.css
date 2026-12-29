@@ -252,6 +252,7 @@ body.stage-filled { overflow: hidden; }
 .graphs figcaption { margin-bottom: 8px; color: var(--ink); font-weight: 600; }
 .graphs canvas { display: block; width: 100%; height: 170px; }
 .graphs .spectrogram canvas { height: 220px; cursor: pointer; }
+.graphs .spectrogram.other canvas { cursor: auto; }
 .graphs .pair { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; }
 .graphs select { min-height: 36px; max-width: 230px; padding: 0 8px; border: 1px solid var(--soft); border-radius: 5px; background: var(--page); color: var(--ink); font: inherit; }
 .loudness { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
@@ -282,8 +283,9 @@ body.stage-filled { overflow: hidden; }
     position: sticky; top: 28px; margin: 32px 0 0; padding: 18px 20px; height: clamp(640px, calc(100svh - 269px), 900px); overflow-y: auto;
     background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
   }
+  .side > .graphs.comparing { height: clamp(640px, calc(100svh - 56px), 1100px); } /* room for a second spectrogram */
   body.has-player .side > .graphs { max-height: calc(100svh - 220px); } /* clear of the bar */
-  .side > .graphs, .graphs .pair, .graphs figure { display: flex; flex-direction: column; }
+  .side > .graphs, .graphs .pair, .graphs figure:not([hidden]) { display: flex; flex-direction: column; }
   .side > .graphs, .graphs .pair { gap: 16px; }
   /* The spectrogram has the most to show, so it gets most of the room */
   .graphs .spectrogram { flex: 2 0 130px; }

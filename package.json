@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "sync": "node scripts/sync.mjs",
+    "reference": "node scripts/add-references.mjs",
     "test": "node --test"
   }
 }
