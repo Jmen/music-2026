@@ -5,7 +5,7 @@ import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { addReference, measureReference } from '../scripts/references.mjs';
+import { addReference, chooseSlug, measureReference } from '../scripts/references.mjs';
 import { LOOK_SIZE, LOOKS_PER_SECOND, PITCHES, pitchAt, readSound, WIDTHS } from '../src/sound.js';
 
 const skip = spawnSync('ffmpeg', ['-version']).error ? 'ffmpeg is not installed' : false;
@@ -26,8 +26,8 @@ test('a reference is its name and how its sound looks, and its file is left as i
   await withTrack({ artist: 'Someone, Someone Else', title: 'Their Track (Original Mix)' }, async (file, folder) => {
     const before = await readFile(file);
     const { reference, bytes, ...rest } = await measureReference(file);
-    const { slug, artist, title, loudness, pitches, widths, ...more } = reference;
-    assert.deepEqual([slug, artist, title], ['someone-someone-else-their-track', 'Someone, Someone Else', 'Their Track']);
+    const { artist, title, loudness, pitches, widths, ...more } = reference;
+    assert.deepEqual([artist, title], ['Someone, Someone Else', 'Their Track']);
     assert.deepEqual([rest, more], [{}, {}]);
     assert.ok(Math.abs(readSound(bytes).seconds - 4) < 0.1, `${readSound(bytes).seconds} seconds`);
     assert.ok(loudness < -10 && loudness > -40, `${loudness}`);
@@ -47,6 +47,16 @@ test('measuring a reference again replaces it, and they are kept in order of art
   assert.deepEqual(addReference([b], a), [a, b]);
   assert.deepEqual(addReference([a, b], { ...a, loudness: -9 }), [{ ...a, loudness: -9 }, b]);
   assert.equal(addReference([a], { ...a, title: 'Three' }).length, 2);
+});
+
+test('every reference gets a file of its own, whatever it is called', () => {
+  const add = (references, [artist, title]) => addReference(references, { slug: chooseSlug(references, { artist, title }), artist, title });
+  const names = [['A', 'B C'], ['A B', 'C'], ['A: B', 'C'], ['日本語', '曲'], ['音楽', '歌'], ['Röyksopp', 'Café']];
+  const references = names.reduce(add, []);
+  const slugOf = ([artist, title]) => references.find((other) => other.artist === artist && other.title === title).slug;
+  assert.deepEqual(names.map(slugOf), ['a-b-c', 'a-b-c-2', 'a-b-c-3', 'reference', 'reference-2', 'royksopp-cafe']);
+  references.forEach(({ slug }) => assert.match(slug, /^[a-z0-9-]+$/));
+  assert.deepEqual(names.reduce(add, references), references); // measuring them all again changes nothing
 });
 
 test('only names and measurements of other people\'s tracks are kept, and no audio', async () => {
