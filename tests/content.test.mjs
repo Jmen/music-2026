@@ -62,6 +62,17 @@ test('the page brings its own fonts, styles and code, so that visiting it tells 
   }
 });
 
+test('a shared link shows a large picture, which is here and the size the page says', async () => {
+  const says = Object.fromEntries([...page.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)">/g)].map(([, name, content]) => [name, content]));
+  assert.equal(says['twitter:card'], 'summary_large_image');
+  assert.ok(says['og:image']?.startsWith(says['og:url']), 'other sites need the full address of the picture');
+  const picture = await readFile(new URL(says['og:image'].slice(says['og:url'].length), root));
+  assert.equal(picture.toString('latin1', 1, 4), 'PNG');
+  assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)].map(String), [says['og:image:width'], says['og:image:height']]);
+  assert.ok(picture.length < 300 * 1024, 'WhatsApp may leave out a larger picture');
+  assert.ok(says['og:image:alt']);
+});
+
 test('the page tells browsers to run only its own code, and to load nothing else but a YouTube video', () => {
   const [, policy] = page.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/) ?? [];
   assert.ok(policy, 'there is no policy');
