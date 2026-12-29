@@ -106,6 +106,8 @@ export const createSiteServer = (root) => {
   };
 
   return createServer((request, response) => {
+    // Shown inside another website, the editor could be hidden under something that invites a click.
+    response.setHeader('x-frame-options', 'DENY');
     handle(request, response).catch((error) => {
       console.error(error);
       response.destroy();

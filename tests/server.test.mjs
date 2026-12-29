@@ -105,3 +105,8 @@ test('answers only to its own name, so that another website cannot pose as this 
   assert.equal(await askAs('127.0.0.1'), 200);
   assert.equal(await askAs('localhost', edit), 200);
 });
+
+test('no other website can show this one inside its own page', async () => {
+  const answers = await Promise.all([fetch(site), fetch(`${site}/song.mp3`), fetch(`${site}/nope`), save('nope', { description: '', labels: [] })]);
+  assert.deepEqual(answers.map(({ headers }) => headers.get('x-frame-options')), answers.map(() => 'DENY'));
+});
