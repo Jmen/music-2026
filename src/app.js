@@ -5,7 +5,7 @@ import { leavesPageBehind, needsBar } from './follow.js';
 import { createGraphs } from './graphs.js';
 import { renderGrid, setUpTips } from './grid.js';
 import { createPlayer, createScrubber, createVolumeControls } from './player.js';
-import { arrange, neighbour, sharedLabels } from './playlist.js';
+import { arrange, isIn, neighbour, sharedLabels } from './playlist.js';
 import { createScreen } from './screen.js';
 import { createSetting } from './setting.js';
 import { createStage } from './stage.js';
@@ -25,6 +25,7 @@ const state = {
   visuals: [],
   order: 'oldest',
   label: null,
+  favourites: false,
   editing: false,
 };
 let homeScroll = 0;
@@ -117,13 +118,16 @@ const showActivity = () => {
   $('#summary').textContent = `${length} of music. Longest streak: ${streak.weeks} weeks, from week ${streak.from} to ${streak.to}.`;
 };
 
+const titleLink = (item) => el('a', { class: 'title', href: `#/${item.slug}` }, item.title,
+  ...(item.favourite ? [icon('crown'), el('span', { class: 'unseen' }, ', one of my favourites')] : []));
+
 const trackRow = (track) => el('li', { 'data-row': track.slug },
   el('button', {
     type: 'button', class: `pad play-toggle level-${lengthLevel(track.seconds)}`,
     'data-slug': track.slug, 'data-play': true, onclick: () => player.toggle(track),
   }, icon('play'), icon('pause')),
   el('span', { class: 'week' }, el('span', { class: 'unseen' }, 'Week '), String(track.week)),
-  el('a', { class: 'title', href: `#/${track.slug}` }, track.title),
+  titleLink(track),
   el('span', { class: 'row-labels' }, track.labels.join(', ')),
   el('time', { datetime: track.postedAt }, formatDate(track.postedAt, { day: 'numeric', month: 'short' })),
   el('span', { class: 'length' }, clock(track.seconds)));
@@ -131,12 +135,13 @@ const trackRow = (track) => el('li', { 'data-row': track.slug },
 const liveRow = (set) => el('li', { 'data-row': set.slug },
   el('button', { type: 'button', class: 'pad play-toggle outlined', 'aria-label': `Watch ${set.title}`, onclick: () => watch(set) }, icon('play')),
   el('span', { class: 'week live' }, 'Live'),
-  el('a', { class: 'title', href: `#/${set.slug}` }, set.title),
+  titleLink(set),
   el('span', { class: 'row-labels' }, set.labels.join(', ')),
   el('time', { datetime: set.date }, formatDate(set.date, { day: 'numeric', month: 'short' })),
   el('span', { class: 'length' }, clock(set.seconds)));
 
-const describe = (list, label) => {
+const describe = (list, { label, favourites }) => {
+  if (favourites) return plural(list.length, 'favourite');
   const live = list.filter((item) => item.live).length;
   const tracks = list.length - live;
   const contents = [tracks && plural(tracks, 'track'), live && plural(live, 'live set')].filter(Boolean).join(' and ');
@@ -144,12 +149,13 @@ const describe = (list, label) => {
 };
 
 const showTracks = () => {
-  const { label, order } = state;
+  const { label, favourites, order } = state;
   const list = arrange(everything(), state);
   const playable = queue().length;
-  $('#tracks-title').textContent = describe(list, label);
+  $('#tracks-title').textContent = describe(list, state);
   $('#play-all').hidden = !playable;
-  $('#play-all').replaceChildren(icon('play'), label ? `Play ${plural(playable, `${label} track`)}` : `Play all ${plural(playable, 'track')}`);
+  const what = favourites ? 'favourite' : [label, 'track'].filter(Boolean).join(' ');
+  $('#play-all').replaceChildren(icon('play'), `Play ${label || favourites ? '' : 'all '}${plural(playable, what)}`);
   $('#track-list').replaceChildren(...list.map((item) => (item.live ? liveRow(item) : trackRow(item))));
   $$('[data-order]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.order === order));
 
@@ -157,15 +163,21 @@ const showTracks = () => {
   // A one-off label can still be chosen from a track page, so show it while it is active.
   const filters = label && !shared.some((filter) => filter.label === label)
     ? [...shared, { label, count: list.length }] : shared;
-  $('#filters').replaceChildren(...[{ label: null, count: everything().length }, ...filters].map((filter) => el('button', {
-    type: 'button', class: 'label', 'data-label': filter.label ?? '', 'aria-pressed': String(filter.label === label),
-    onclick: () => chooseLabel(filter.label),
-  }, filter.label ?? 'All', el('span', {}, String(filter.count)))));
+  const favouriteCount = everything().filter(isIn({ favourites: true })).length;
+  $('#filters').replaceChildren(...[
+    { name: 'All', count: everything().length },
+    ...(favouriteCount ? [{ name: 'Favourites', favourites: true, count: favouriteCount }] : []),
+    ...filters.map((filter) => ({ name: filter.label, ...filter })),
+  ].map((filter) => {
+    const isChosen = (filter.label ?? null) === label && Boolean(filter.favourites) === favourites;
+    return el('button', { type: 'button', class: 'label', 'aria-pressed': String(isChosen), onclick: () => choose(filter) },
+      ...(filter.favourites ? [icon('crown')] : []), filter.name, el('span', {}, String(filter.count)));
+  }));
 
   renderGrid($('#grid'), {
     tracks: state.tracks,
     live: state.live,
-    isShown: ({ labels }) => !label || labels.includes(label),
+    isShown: isIn(state),
     now: new Date(),
     onPlay: player.toggle,
     onWatch: watch,
@@ -173,11 +185,12 @@ const showTracks = () => {
   showPlaying();
 };
 
-const chooseLabel = (label) => {
-  state.label = label;
+const setChosen = ({ label = null, favourites = false }) => Object.assign(state, { label, favourites });
+const choose = (filter) => {
+  setChosen(filter);
   showTracks();
   showPlayer();
-  $(`#filters [data-label="${CSS.escape(label ?? '')}"]`)?.focus({ preventScroll: true });
+  $('#filters [aria-pressed="true"]')?.focus({ preventScroll: true });
 };
 
 /* Playing */
@@ -371,8 +384,8 @@ const showTrackPage = (item) => {
     settings: item.live ? [] : [side?.button, autoPlaySwitch()],
     side: side?.node,
     editing: state.editing,
-    onLabel: (label) => {
-      state.label = label;
+    onChoose: (filter) => {
+      setChosen(filter);
       homeScroll = null;
       window.location.hash = '#/';
     },
@@ -425,7 +438,7 @@ const showPage = () => {
   closeGraphs();
   showPlayer();
   video = null;
-  if (state.label && !everything().some(({ labels }) => labels.includes(state.label))) state.label = null;
+  if (!everything().some(isIn(state))) setChosen({});
   showActivity();
   showTracks();
   if (homeScroll === null) $('#tracks').scrollIntoView();

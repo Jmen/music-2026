@@ -9,16 +9,20 @@ export const normaliseLabels = (labels) => [...new Set(
     .map((label) => SAME_LABEL[label] ?? label),
 )].sort();
 
-export const applyEdit = (tracks, slug, { description, labels }) => {
+export const applyEdit = (tracks, slug, { description, labels, favourite }) => {
   if (!tracks.some((track) => track.slug === slug)) throw new Error(`There is no track called "${slug}"`);
   if (typeof description !== 'string') throw new Error('The description must be text');
   if (!Array.isArray(labels) || labels.some((label) => typeof label !== 'string')) {
     throw new Error('The labels must be a list of text');
   }
+  if (!['undefined', 'boolean'].includes(typeof favourite)) throw new Error('Whether it is a favourite must be true or false');
   const paragraphs = description.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  return tracks.map((track) => (track.slug === slug
-    ? { ...track, labels: normaliseLabels(labels), description: paragraphs }
-    : track));
+  return tracks.map((track) => {
+    if (track.slug !== slug) return track;
+    const { favourite: was, ...rest } = track;
+    // Only favourites are marked, so that the file stays short.
+    return { ...rest, labels: normaliseLabels(labels), description: paragraphs, ...((favourite ?? was) && { favourite: true }) };
+  });
 };
 
 // Where a track from WeeklyBeats lives here. One you have renamed has its name there saved as `weeklybeats`.

@@ -16,7 +16,7 @@ Then open http://localhost:3020.
 
 ## Edit descriptions and labels
 
-Run the site, open a track, and choose **Edit description and labels**. **Save and edit next** takes you through the tracks in week order.
+Run the site, open a track, and choose **Edit description and labels**. **Save and edit next** takes you through the tracks in week order. Tick **One of my favourites** to give a track a crown and add it to the Favourites filter.
 
 Edits are saved to `data/tracks.json`, which you can also edit by hand. The edit button only appears when the site runs on your own machine, never on the published site.
 

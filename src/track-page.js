@@ -1,4 +1,4 @@
-import { clock, el, formatDate } from './dom.js';
+import { clock, el, formatDate, icon } from './dom.js';
 import { canEdit, createEditor, hasDraft } from './editor.js';
 import { watchUrl } from './video.js';
 
@@ -21,16 +21,16 @@ const neighbourLink = (item, direction) => item && el('a', { class: direction, h
 
 // The page for a track or a live set. `media` is its player or video, `settings` what to choose at the top,
 // and `side` what goes under the words, or beside everything on a wide screen.
-export const renderTrackPage = (container, { item, items, media, settings, side, editing, onLabel, onSaved }) => {
+export const renderTrackPage = (container, { item, items, media, settings, side, editing, onChoose, onSaved }) => {
   const position = items.indexOf(item);
   const next = items[position + 1];
 
-  const words = ({ description, labels }) => el('div', { class: 'words' },
+  const words = ({ description, labels, favourite }) => el('div', { class: 'words' },
     description.map((paragraph) => el('p', {}, withLinks(paragraph))),
     canEdit && !description.length ? el('p', { class: 'hint' }, 'No description yet.') : null,
-    el('div', { class: 'labels' }, labels.map((label) => el('button', {
-      type: 'button', class: 'label', onclick: () => onLabel(label),
-    }, label))),
+    el('div', { class: 'labels' },
+      favourite ? el('button', { type: 'button', class: 'label', onclick: () => onChoose({ favourites: true }) }, icon('crown'), 'favourite') : null,
+      ...labels.map((label) => el('button', { type: 'button', class: 'label', onclick: () => onChoose({ label }) }, label))),
     canEdit ? el('button', { type: 'button', class: 'secondary', onclick: () => edit() }, 'Edit description and labels') : null);
 
   const editor = () => createEditor(item, {

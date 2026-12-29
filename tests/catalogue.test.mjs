@@ -68,3 +68,16 @@ test('syncing a renamed track keeps its new name, and what it is called on Weekl
   const synced = track({ ...homeOf([renamed], { slug: 'go-fast', week: 51 }), seconds: 200 });
   assert.deepEqual(mergeSynced([renamed], [synced]), [{ ...renamed, seconds: 200 }]);
 });
+
+test('a track can be made a favourite and stop being one, without changing anything else', () => {
+  const edit = { description: 'Original words', labels: ['dnb'] };
+  const [favourite] = applyEdit([track()], 'go-fast', { ...edit, favourite: true });
+  assert.deepEqual(favourite, track({ favourite: true }));
+  assert.deepEqual(applyEdit([favourite], 'go-fast', { ...edit, favourite: false }), [track()]);
+  assert.deepEqual(applyEdit([favourite], 'go-fast', edit), [favourite]);
+  assert.throws(() => applyEdit([track()], 'go-fast', { ...edit, favourite: 'yes' }), /favourite/);
+});
+
+test('syncing keeps your favourites', () => {
+  assert.deepEqual(mergeSynced([track({ favourite: true })], [track({ seconds: 200 })]), [track({ favourite: true, seconds: 200 })]);
+});

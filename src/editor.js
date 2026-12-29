@@ -18,7 +18,9 @@ const save = async (slug, edit) => {
 };
 
 export const createEditor = (track, { allLabels, onSaved, onCancel, next }) => {
-  const draft = drafts.get(track.slug) ?? { labels: track.labels, description: track.description.join('\n\n'), typed: '' };
+  const draft = drafts.get(track.slug) ?? {
+    labels: track.labels, description: track.description.join('\n\n'), typed: '', favourite: Boolean(track.favourite),
+  };
   let labels = [...draft.labels];
 
   const description = el('textarea', { id: 'edit-description', rows: 6, oninput: () => keepDraft() });
@@ -31,12 +33,14 @@ export const createEditor = (track, { allLabels, onSaved, onCancel, next }) => {
       addTyped();
     },
   });
+  const favourite = el('input', { type: 'checkbox', onchange: () => keepDraft() });
+  favourite.checked = draft.favourite;
   const current = el('div', { class: 'labels' });
   const others = el('div', { class: 'labels' });
   const status = el('p', { class: 'edit-status', role: 'status' });
 
   const keepDraft = () => {
-    drafts.set(track.slug, { labels, description: description.value, typed: newLabel.value });
+    drafts.set(track.slug, { labels, description: description.value, typed: newLabel.value, favourite: favourite.checked });
     status.textContent = 'Not saved yet';
   };
   const setLabels = (changed) => {
@@ -63,7 +67,7 @@ export const createEditor = (track, { allLabels, onSaved, onCancel, next }) => {
   const submit = async (then) => {
     addTyped();
     try {
-      const saved = await save(track.slug, { labels, description: description.value });
+      const saved = await save(track.slug, { labels, description: description.value, favourite: favourite.checked });
       drafts.delete(track.slug);
       onSaved(saved, then);
     } catch (error) {
@@ -79,6 +83,7 @@ export const createEditor = (track, { allLabels, onSaved, onCancel, next }) => {
     onsubmit: (event) => { event.preventDefault(); submit(); },
   },
   el('div', {}, el('label', { for: 'edit-description' }, 'Description'), description),
+  el('label', { class: 'tick' }, favourite, 'One of my favourites'),
   el('div', {}, el('h2', {}, 'Labels'), current),
   el('div', {}, el('h2', {}, 'Add a label you already use'), others),
   el('div', {},

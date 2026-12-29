@@ -2,8 +2,11 @@
 const when = ({ date, postedAt }) => date ?? postedAt;
 const byDate = (a, b) => (when(a) < when(b) ? -1 : 1);
 
-export const arrange = (items, { order, label = null }) => items
-  .filter(({ labels }) => !label || labels.includes(label))
+// Whether an item is in what was chosen: everything, the favourites, or one label.
+export const isIn = ({ label = null, favourites = false }) => (item) => (!label || item.labels.includes(label)) && (!favourites || Boolean(item.favourite));
+
+export const arrange = (items, { order, ...chosen }) => items
+  .filter(isIn(chosen))
   .sort((a, b) => (order === 'newest' ? byDate(b, a) : byDate(a, b)));
 
 // The next (step 1) or previous (step -1) track in the list on screen. If the playing track has been

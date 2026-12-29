@@ -61,7 +61,8 @@
     "description": [
       "Wasn't sure what I was going to make this week, I left it right until the last day to start. I knew I wanted to practise drum processing, and then this is what came out of it... think I surprised myself with this one a bit",
       "I normally start tracks with vocals, this was my first time starting with the drums and then figuring out what other elements will work with them. (The vocals are splice samples, two different packs joined together)"
-    ]
+    ],
+    "favourite": true
   },
   {
     "slug": "darkness",
@@ -78,7 +79,8 @@
     ],
     "description": [
       "The bass sound in the breakdown is something that I have been trying to make for ages, and finally figured out that what I needed was to use phase dispersion and a bit of wavetable warping"
-    ]
+    ],
+    "favourite": true
   },
   {
     "slug": "solar-focused",
@@ -114,7 +116,8 @@
       "This is a track made out of a lot of the same instruments that I created last week, but perviously I made a cover, and this is an original idea",
       "I think the arrangement could be longer, I was trying to make a full track, and just realised it's only about 2:30",
       "A bit more atmosphere and longer intros and buildups would maybe finish it off??"
-    ]
+    ],
+    "favourite": true
   },
   {
     "slug": "earthquake",
@@ -153,7 +156,8 @@
       "https://www.youtube.com/watch?v=hyTz8GDBRf0",
       "I'm aiming to have a more roller type of structure, and the bass sound design is done in Rift by Minimal Audio",
       "The vocal sample is from samplefocus.com"
-    ]
+    ],
+    "favourite": true
   },
   {
     "slug": "introspective",
@@ -171,7 +175,8 @@
       "This one was trying to practise a bit more of a Liquid DnB sound, I still don't think I've quite got the right vibe, but I'm happy with how this came out.",
       "Was actually asking AI to help come up with some music theory ideas to experiment with.",
       "The 4 chord progression is written over a \"pedal tone\" so that they sound different in each repeat, but only the bass note has actually changed"
-    ]
+    ],
+    "favourite": true
   },
   {
     "slug": "jump",
@@ -334,7 +339,8 @@
       "I've not produced at this tempo for quite a while, but was practising the more neuro style bass on this. It's almost all Ableton Live native devices, apart from some transient shaping with DS-10",
       "The modulation in the sound design uses odd numbered repeats to give constantly evolving texture",
       "Also I was trying to structure the production to be more playable live in Ableton. The way I organise my workflows are usually very different, so my performances are difficult to turn into tracks and vice versa. But this one is the same project for both."
-    ]
+    ],
+    "favourite": true
   },
   {
     "slug": "diverse",
@@ -431,7 +437,8 @@
     "description": [
       "I've been learning how to produce more dubstep lately, and finding my own sound with it",
       "It's a good challenge, and this feels like progress ☺️"
-    ]
+    ],
+    "favourite": true
   },
   {
     "slug": "trying-to-be-cool",
@@ -488,7 +495,8 @@
     ],
     "description": [
       "This is kind of an xmas tune, in a liquid dnb style"
-    ]
+    ],
+    "favourite": true
   },
   {
     "slug": "go-fast",
@@ -523,6 +531,7 @@
     "description": [
       "This track is the type of sound I've been aiming to make for a long time. Quite happy with how this one has come out, and feel like I've made loads of progress over the year",
       "Found the vocal sample a while ago and was saving it, I've been really enjoying using Minimal Audio's Evoke on them recently. And some of the melodic parts are originally from the Obsidian pack in Arcade"
-    ]
+    ],
+    "favourite": true
   }
 ]

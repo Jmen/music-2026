@@ -27,6 +27,12 @@ test('filters by label and keeps the chosen order', () => {
   assert.deepEqual(slugs(arrange(tracks, { order: 'newest', label: 'dnb' })), ['four', 'three', 'one']);
 });
 
+test('shows only the favourites when asked, in the chosen order', () => {
+  const chosen = tracks.map((track) => (['one', 'three'].includes(track.slug) ? { ...track, favourite: true } : track));
+  assert.deepEqual(slugs(arrange(chosen, { order: 'newest', favourites: true })), ['three', 'one']);
+  assert.deepEqual(slugs(arrange(tracks, { order: 'newest', favourites: true })), []);
+});
+
 test('next and previous follow the order on screen', () => {
   const newest = arrange(tracks, { order: 'newest' });
   assert.equal(next(newest, 'four'), 'three');
