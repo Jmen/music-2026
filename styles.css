@@ -250,6 +250,7 @@ body.stage-filled { overflow: hidden; }
 .graphs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 12px; font-size: 14px; color: var(--soft); }
 .graphs figure { margin: 0; min-width: 0; }
 .graphs figcaption { margin-bottom: 8px; color: var(--ink); font-weight: 600; }
+.graphs figcaption span { margin-left: 10px; color: var(--soft); font-weight: 400; }
 .graphs canvas { display: block; width: 100%; height: 170px; }
 .graphs .spectrogram canvas { height: 220px; cursor: pointer; }
 .graphs .spectrogram.other canvas { cursor: auto; }

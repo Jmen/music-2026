@@ -4,7 +4,7 @@
 import { createClock } from './clock.js';
 import { el } from './dom.js';
 import { createHeat } from './heat.js';
-import { findUsual, inLufs, PITCHES, placeOf, readSound, WIDTHS } from './sound.js';
+import { findUsual, inHertz, inLufs, PITCHES, placeOf, readSound, WIDTHS } from './sound.js';
 
 // The main markers come first, because a small graph only has room for some of them.
 const PITCH_NAMES = [[100, '100'], [1000, '1k'], [10000, '10k'], [20000, '20k'], [20, '20'], [50, '50'], [200, '200'], [500, '500'], [2000, '2k'], [5000, '5k']];
@@ -180,10 +180,14 @@ export const createGraphs = (track, { tracks, sounds, references, player }) => {
 
   const width = createCanvas(`Stereo width of ${track.title} in four bands, compared with the rest of the year or a reference`, (context, across, height) => {
     const foot = SMALL + 10;
-    const names = 68;
+    const step = (height - foot) / WIDTHS.length;
+    // Each band's frequencies go under its name if there is room, or else beside it.
+    const isTall = step >= SMALL * 2.5;
+    const widest = (words) => Math.max(...words.map((word) => context.measureText(word).width));
+    const beside = widest(WIDTHS.map(({ name }) => name)) + 10;
+    const names = isTall ? widest(WIDTHS.map(inHertz)) + 14 : beside + widest(WIDTHS.map(inHertz)) + 14;
     const room = across - names;
     const centre = names + room / 2;
-    const step = (height - foot) / WIDTHS.length;
     const live = now();
     const bar = (value, y, thick, colour, opacity = 1) => {
       const reach = Math.max(1.5, (value * room) / 2);
@@ -197,11 +201,13 @@ export const createGraphs = (track, { tracks, sounds, references, player }) => {
       context.fillStyle = colour;
       context.fillRect(centre + (side * value * room) / 2 - 1, y - 11, 2, 22);
     });
-    WIDTHS.forEach(({ name }, index) => {
+    WIDTHS.forEach((band, index) => {
       const y = step * (WIDTHS.length - 1 - index + 0.5); // bass at the bottom
       context.textBaseline = 'middle';
+      context.fillStyle = colours.ink;
+      context.fillText(band.name, 0, isTall ? y - SMALL * 0.6 : y);
       context.fillStyle = colours.soft;
-      context.fillText(name, 0, y);
+      context.fillText(inHertz(band), isTall ? 0 : beside, isTall ? y + SMALL * 0.6 : y);
       bar(1, y, 14, colours.line, 0.6);
       if (live) bar(live.widths[index], y, 14, colours.deep, 0.6);
       if (compared) ticks(compared.widths[index], y, colours.ink);
@@ -219,9 +225,11 @@ export const createGraphs = (track, { tracks, sounds, references, player }) => {
     context.textBaseline = 'alphabetic';
     context.fillStyle = colours.soft;
     const write = (words, at, share) => context.fillText(words, at - context.measureText(words).width * share, height - 2);
-    write('wide', names, 0);
+    write('100%', names, 0);
     write('mono', centre, 0.5);
-    write('wide', across, 1);
+    write('100%', across, 1);
+    const hasRoom = room / 4 > widest(['100%']) + widest(['50%']) / 2 + 8;
+    if (hasRoom) [-1, 1].forEach((side) => write('50%', centre + (side * room) / 4, 0.5));
   });
 
   // The same for a reference, which is only fetched when it is chosen.
@@ -292,7 +300,7 @@ export const createGraphs = (track, { tracks, sounds, references, player }) => {
       el('label', {}, 'Compare with ', choose)),
     otherFigure,
     el('p', { class: 'loudness' }, el('b', {}, 'Loudness'), el('span', { class: 'own' }, `${inLufs(own.loudness)} LUFS`), otherLoudness),
-    el('div', { class: 'pair' }, figure('Spectrum', spectrum), figure('Stereo width', width)));
+    el('div', { class: 'pair' }, figure('Spectrum', spectrum), figure(['Stereo width', el('span', {}, 'sides as % of mid')], width)));
 
   const sizes = new ResizeObserver(refresh);
   graphs.forEach(({ canvas }) => sizes.observe(canvas));

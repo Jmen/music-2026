@@ -62,3 +62,6 @@ export const findUsual = (tracks) => {
 
 // Loudness as people write it, with a proper minus sign.
 export const inLufs = (loudness) => loudness.toFixed(1).replace('-', '−');
+
+// The frequencies a band covers, such as 30–120 Hz or 0.5–4 kHz.
+export const inHertz = ({ from, to }) => (to < 1000 ? `${from}–${to} Hz` : `${from / 1000}–${to / 1000} kHz`);

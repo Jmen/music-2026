@@ -51,6 +51,8 @@ Each track page has graphs of its sound: a spectrogram, its spectrum, and its st
 
 Every track is measured against its own level, so quiet and loud mixes compare fairly on tone and width.
 
+Stereo width is the level of the sides (left minus right) as a percentage of the middle (left plus right), in four bands: 30–120 Hz, 120–500 Hz, 0.5–4 kHz and 4–16 kHz. 0% is mono, 50% is sides 6 dB quieter than the middle, and 100% is sides as loud as the middle or louder.
+
 To add a reference from a track that you have on this computer:
 
 ```bash

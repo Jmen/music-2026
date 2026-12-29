@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FINE_RATE, LOW_RATE, measureSound } from '../scripts/sound.mjs';
-import { findUsual, HIGHEST, inLufs, LOOK_SIZE, LOWEST, PITCHES, pitchAt, placeOf, RANGE, readSound } from '../src/sound.js';
+import { findUsual, HIGHEST, inHertz, inLufs, LOOK_SIZE, LOWEST, PITCHES, pitchAt, placeOf, RANGE, readSound, WIDTHS } from '../src/sound.js';
 
 // Records two channels of made-up sound the way a track is decoded: once slowly for the bass, and once finely.
 const record = (seconds, left, right = left) => [LOW_RATE, FINE_RATE].map((rate) => Int16Array.from({ length: seconds * rate * 2 }, (_, index) => (
@@ -86,4 +86,8 @@ test('what is usual ignores the odd one out', () => {
 
 test('loudness is written to one decimal place, with a minus sign', () => {
   assert.deepEqual([-6.8, -14, -20.06].map(inLufs), ['−6.8', '−14.0', '−20.1']);
+});
+
+test('each band of the stereo width says which frequencies it covers, as people write them', () => {
+  assert.deepEqual(WIDTHS.map(inHertz), ['30–120 Hz', '120–500 Hz', '0.5–4 kHz', '4–16 kHz']);
 });
