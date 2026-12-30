@@ -5,7 +5,7 @@ import { leavesPageBehind, needsBar } from './follow.js';
 import { createGraphs } from './graphs.js';
 import { renderGrid, setUpTips } from './grid.js';
 import { createPlayer, createScrubber, createVolumeControls } from './player.js';
-import { arrange, findPlace, isIn, neighbour, sharedLabels } from './playlist.js';
+import { arrange, findPlace, isIn, labelOfAll, neighbour, sharedLabels } from './playlist.js';
 import { createScreen } from './screen.js';
 import { createSetting } from './setting.js';
 import { createStage } from './stage.js';
@@ -463,6 +463,11 @@ const setUp = () => {
     const [first] = queue();
     player.seek(first, 0);
     player.play(first);
+  });
+  $('[data-live]').addEventListener('click', (event) => {
+    event.preventDefault();
+    choose({ label: labelOfAll(state.live) });
+    $('#tracks').scrollIntoView();
   });
   $$('[data-order]').forEach((button) => button.addEventListener('click', () => {
     state.order = button.dataset.order;

@@ -35,3 +35,6 @@ export const sharedLabels = (tracks) => {
     .filter(({ count }) => count > 1)
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 };
+
+// The label that every item has, or null if there is none.
+export const labelOfAll = (items) => items[0]?.labels.find((label) => items.every(isIn({ label }))) ?? null;

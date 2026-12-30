@@ -72,6 +72,9 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .made-here { margin-top: 8px; font-size: 15px; color: var(--soft); }
 .claude { color: #d97757; font-size: 1.5em; line-height: 0; vertical-align: -.12em; margin-left: 1px; } /* big enough not to look like a footnote */
 .intro-side { max-width: 350px; display: grid; gap: 18px; justify-items: start; }
+/* Several links in one sentence, so their underlines stay quiet and leave the yellow to the button */
+.intro-side p a { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--soft) 55%, transparent); }
+.intro-side p a:hover { text-decoration-color: currentColor; }
 
 /* Pads: every place a track can be played from */
 .pad { display: block; background: var(--pad); border-radius: 3px; }

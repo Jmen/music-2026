@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrange, findPlace, neighbour, sharedLabels } from '../src/playlist.js';
+import { arrange, findPlace, labelOfAll, neighbour, sharedLabels } from '../src/playlist.js';
 
 const tracks = [
   { slug: 'one', postedAt: '2026-01-04T22:00:00Z', labels: ['dnb', 'vocal'] },
@@ -54,6 +54,13 @@ test('when the playing track is filtered out, next carries on from where it sat 
 
 test('labels shared by two or more tracks become filters, most used first', () => {
   assert.deepEqual(sharedLabels(tracks), [{ label: 'dnb', count: 3 }, { label: 'vocal', count: 2 }]);
+});
+
+test('finds the label that every one of some items has, whatever it is called', () => {
+  const sets = [{ labels: ['hardware', 'gig'] }, { labels: ['gig'] }];
+  assert.equal(labelOfAll(sets), 'gig');
+  assert.equal(labelOfAll([...sets, { labels: ['hardware'] }]), null);
+  assert.equal(labelOfAll([]), null);
 });
 
 const placeOf = (slug, chosen) => {
